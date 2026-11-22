@@ -1,0 +1,396 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  EDUCATION,
+  EXPERIENCE_ITEMS,
+  type ExperienceItem,
+} from '../data/portfolio';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface ExperienceSectionProps {
+  isDesktop: boolean;
+  prefersReducedMotion: boolean;
+}
+
+function RolePanelContent({
+  item,
+  shouldCount,
+  prefersReducedMotion,
+}: {
+  item: ExperienceItem;
+  shouldCount: boolean;
+  prefersReducedMotion: boolean;
+}) {
+  const numRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const animatedRef = useRef(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      item.metrics.forEach((metric, idx) => {
+        const el = numRefs.current[idx];
+        if (el) el.textContent = `${metric.target}${metric.suffix}`;
+      });
+      animatedRef.current = true;
+      return;
+    }
+
+    if (!shouldCount || animatedRef.current) return;
+    animatedRef.current = true;
+
+    item.metrics.forEach((metric, idx) => {
+      const el = numRefs.current[idx];
+      if (!el) return;
+      const counter = { val: 0 };
+      gsap.to(counter, {
+        val: metric.target,
+        duration: 1.05,
+        delay: idx * 0.08,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = `${Math.round(counter.val)}${metric.suffix}`;
+        },
+      });
+    });
+  }, [shouldCount, prefersReducedMotion, item.metrics]);
+
+  return (
+    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-16">
+      {/* Left 5 columns: Company, Role, Dates, Impact Metrics */}
+      <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[var(--accent)]">
+            <span className="font-mono-tech text-xs text-[var(--accent)]">{item.index}</span>
+            <span aria-hidden="true" className="text-[var(--accent)]/60">
+              /
+            </span>
+            <span className="font-medium text-[var(--text-primary)] tracking-[0.02em]">{item.company}</span>
+          </div>
+
+          <h3 className="font-editorial text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1] font-light tracking-[-0.02em] text-[var(--text-primary)]">
+            {item.role}
+          </h3>
+
+          <div className="flex flex-wrap items-center gap-2.5 text-sm text-[var(--text-secondary)]">
+            <span className="font-mono-tech text-xs text-[var(--text-secondary)]">{item.period}</span>
+            <span aria-hidden="true" className="text-[var(--accent)]">
+              ·
+            </span>
+            <span>{item.location}</span>
+          </div>
+        </div>
+
+        {/* Quiet count-up metrics */}
+        <div className="grid grid-cols-3 gap-4 border-t border-[var(--hairline)] pt-6">
+          {item.metrics.map((metric, idx) => (
+            <div key={metric.label} className="space-y-1.5">
+              <div className="font-editorial tabular text-3xl font-light text-[var(--accent-strong)] md:text-4xl">
+                <span
+                  ref={(el) => {
+                    numRefs.current[idx] = el;
+                  }}
+                >
+                  {prefersReducedMotion
+                    ? `${metric.target}${metric.suffix}`
+                    : `0${metric.suffix}`}
+                </span>
+              </div>
+              <p className="text-xs leading-snug text-[var(--text-secondary)]">
+                {metric.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Right 7 columns: Exact Highlights */}
+      <div className="lg:col-span-7 lg:pl-6">
+        <ul className="divide-y divide-[var(--hairline-subtle)] border-t border-b border-[var(--hairline-subtle)]">
+          {item.highlights.map((bullet, idx) => (
+            <li
+              key={bullet}
+              className="grid grid-cols-[30px_1fr] items-baseline gap-4 py-4 md:py-5"
+            >
+              <span className="font-mono-tech text-[11px] text-[var(--accent)]">
+                0{idx + 1}
+              </span>
+              <p className="max-w-[60ch] text-[15px] leading-[1.68] text-[var(--text-primary)] md:text-base">
+                {bullet}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function ExperienceSection({
+  isDesktop,
+  prefersReducedMotion,
+}: ExperienceSectionProps) {
+  const pinWrapperRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const mobileCardsRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [reachedPanels, setReachedPanels] = useState<boolean[]>([
+    false,
+    false,
+    false,
+  ]);
+
+  const useHorizontalPin = isDesktop && !prefersReducedMotion;
+
+  useEffect(() => {
+    if (!useHorizontalPin) {
+      if (prefersReducedMotion) {
+        setReachedPanels([true, true, true]);
+        return;
+      }
+
+      // Vertical scroll triggers on mobile/tablet
+      const ctx = gsap.context(() => {
+        mobileCardsRef.current.forEach((card, idx) => {
+          if (!card) return;
+          ScrollTrigger.create({
+            trigger: card,
+            start: 'top 78%',
+            once: true,
+            onEnter: () => {
+              setReachedPanels((prev) => {
+                if (prev[idx]) return prev;
+                const next = [...prev];
+                next[idx] = true;
+                return next;
+              });
+            },
+          });
+        });
+      });
+
+      return () => ctx.revert();
+    }
+
+    const wrapper = pinWrapperRef.current;
+    const track = trackRef.current;
+    if (!wrapper || !track) return;
+
+    const totalPanels = EXPERIENCE_ITEMS.length;
+
+    const ctx = gsap.context(() => {
+      const tween = gsap.to(track, {
+        xPercent: -((totalPanels - 1) * 100) / totalPanels,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wrapper,
+          pin: true,
+          scrub: 0.75,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          end: () => `+=${window.innerWidth * (totalPanels - 1) * 0.95}`,
+          onEnter: () => {
+            setReachedPanels((prev) => {
+              if (prev[0]) return prev;
+              const next = [...prev];
+              next[0] = true;
+              return next;
+            });
+          },
+          onUpdate: (self) => {
+            if (progressBarRef.current) {
+              progressBarRef.current.style.transform = `scaleX(${Math.max(
+                0.04,
+                self.progress
+              )})`;
+            }
+
+            const idx = Math.min(
+              totalPanels - 1,
+              Math.round(self.progress * (totalPanels - 1))
+            );
+            setActiveIndex(idx);
+
+            setReachedPanels((prev) => {
+              if (prev[idx]) return prev;
+              const next = [...prev];
+              next[idx] = true;
+              return next;
+            });
+          },
+        },
+      });
+
+      scrollTriggerRef.current = tween.scrollTrigger ?? null;
+    }, wrapper);
+
+    return () => {
+      scrollTriggerRef.current = null;
+      ctx.revert();
+    };
+  }, [useHorizontalPin, prefersReducedMotion]);
+
+  const jumpToPanel = (panelIdx: number) => {
+    const st = scrollTriggerRef.current;
+    if (!st) return;
+    const totalPanels = EXPERIENCE_ITEMS.length;
+    const targetProgress = panelIdx / (totalPanels - 1);
+    const targetY = st.start + (st.end - st.start) * targetProgress;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
+  return (
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="border-t border-[var(--hairline-subtle)] bg-[var(--bg-canvas)] transition-colors duration-300"
+    >
+      {useHorizontalPin ? (
+        <div
+          ref={pinWrapperRef}
+          className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-24 pb-12"
+        >
+          {/* Pinned Header + Role Tabs + Champagne Progress Hairline */}
+          <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-16">
+            <div className="flex flex-wrap items-center justify-between gap-6">
+              <div className="flex items-center gap-6">
+                <h2
+                  id="experience-heading"
+                  className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
+                >
+                  <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">02</span>
+                  Experience
+                </h2>
+                <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
+                  0{activeIndex + 1} / 0{EXPERIENCE_ITEMS.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-6">
+                {EXPERIENCE_ITEMS.map((role, idx) => (
+                  <button
+                    key={role.id}
+                    type="button"
+                    onClick={() => jumpToPanel(idx)}
+                    className={`text-xs transition-colors whitespace-nowrap shrink-0 ${
+                      activeIndex === idx
+                        ? 'font-medium text-[var(--accent-strong)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span className="font-mono-tech mr-1.5 text-[11px]">{role.index}</span>
+                    {role.company}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Thin Champagne Progress Hairline */}
+            <div className="mt-5 h-[1px] w-full overflow-hidden bg-[var(--hairline-subtle)]">
+              <div
+                ref={progressBarRef}
+                style={{ transform: 'scaleX(0.04)' }}
+                className="h-full w-full origin-left bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)] will-change-transform"
+              />
+            </div>
+          </div>
+
+          {/* Horizontal 3-Panel Track */}
+          <div
+            ref={trackRef}
+            className="flex items-center will-change-transform"
+            style={{ width: `${EXPERIENCE_ITEMS.length * 100}%` }}
+          >
+            {EXPERIENCE_ITEMS.map((item, idx) => (
+              <div
+                key={item.id}
+                className="flex shrink-0 items-center py-8"
+                style={{ width: `${100 / EXPERIENCE_ITEMS.length}%` }}
+              >
+                <RolePanelContent
+                  item={item}
+                  shouldCount={reachedPanels[idx]}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Quiet Footer Cue inside pinned stage */}
+          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 text-xs text-[var(--text-muted)] md:px-12 lg:px-16">
+            <span>Scroll to advance career timeline</span>
+            <span>5+ years enterprise Salesforce engineering</span>
+          </div>
+        </div>
+      ) : (
+        /* Stacked Editorial View on Mobile, Tablet & Reduced Motion */
+        <div className="py-24 md:py-28">
+          <div className="mx-auto mb-14 max-w-[1440px] px-6 md:px-12 lg:px-16">
+            <h2
+              id="experience-heading"
+              className="font-sans text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
+            >
+              <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">02</span>
+              Experience
+            </h2>
+          </div>
+
+          <div className="space-y-20">
+            {EXPERIENCE_ITEMS.map((item, idx) => (
+              <div
+                key={item.id}
+                ref={(el) => {
+                  mobileCardsRef.current[idx] = el;
+                }}
+                className={
+                  idx > 0
+                    ? 'border-t border-[var(--hairline-subtle)] pt-16'
+                    : ''
+                }
+              >
+                <RolePanelContent
+                  item={item}
+                  shouldCount={reachedPanels[idx]}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Education Block */}
+      <div className="luxury-panel border-t border-[var(--hairline)] py-16 md:py-20">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-6 md:px-12 lg:grid-cols-12 lg:items-baseline lg:gap-12 lg:px-16">
+          <div className="lg:col-span-3">
+            <h3 className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]">
+              Education
+            </h3>
+          </div>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-baseline lg:col-span-9">
+            <div className="space-y-1.5">
+              <p className="font-editorial text-2xl font-light text-[var(--text-primary)] md:text-3xl">
+                {EDUCATION.degree}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)]">
+                {EDUCATION.institution}, {EDUCATION.location}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-sm text-[var(--text-secondary)] shrink-0">
+              <span className="font-mono-tech text-xs">{EDUCATION.period}</span>
+              <span aria-hidden="true" className="text-[var(--accent)]">
+                ·
+              </span>
+              <span className="font-mono-tech text-xs font-medium text-[var(--accent-strong)]">
+                {EDUCATION.grade}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

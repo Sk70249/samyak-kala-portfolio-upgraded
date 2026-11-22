@@ -1,0 +1,461 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   LIGHT EDITORIAL MODE (Warm Ivory Paper + Deep Ink + Antique Champagne)
+   All text pairings exceed WCAG AA 4.5:1 contrast.
+   ============================================================================ */
+:root {
+  --bg-canvas: #F5F2EC;
+  --bg-canvas-deep: #EDE8DF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #EFECE5;
+  --bg-surface-hover: #E7E2D8;
+  --bg-stage: #EAE5DC;
+
+  --text-primary: #12151C;
+  --text-secondary: #3E4552;
+  --text-muted: #58606E;
+
+  --accent: #8C6D38;
+  --accent-strong: #6E5224;
+  --accent-soft: rgba(140, 109, 56, 0.12);
+  --color-sf-blue: #0D7DE5;
+
+  --btn-primary-bg: #151922;
+  --btn-primary-bg-hover: #222836;
+  --btn-primary-text: #F7F4EE;
+
+  --hairline: rgba(140, 109, 56, 0.28);
+  --hairline-strong: rgba(140, 109, 56, 0.56);
+  --hairline-subtle: rgba(18, 21, 28, 0.13);
+
+  --panel-grad-start: rgba(255, 255, 255, 0.96);
+  --panel-grad-mid: rgba(250, 248, 244, 0.98);
+  --panel-grad-end: rgba(244, 240, 233, 0.98);
+  --panel-inset-highlight: rgba(255, 255, 255, 0.8);
+
+  --shelf-bay-bg: #E5DED1;
+  --shelf-bay-top-glow: rgba(255, 252, 245, 0.72);
+  --shelf-bay-inset: rgba(18, 21, 28, 0.09);
+
+  --spine-g1: #FFFFFF;
+  --spine-g2: #F9F5EE;
+  --spine-g3: #F3ECE0;
+  --spine-g4: #E7DEC9;
+  --spine-g5: #D7CCB6;
+  --spine-border: rgba(18, 21, 28, 0.24);
+  --spine-border-hover: rgba(110, 82, 36, 0.78);
+  --spine-highlight: rgba(255, 255, 255, 0.92);
+
+  --shelf-ledge-bevel: rgba(255, 252, 244, 0.92);
+  --shelf-plank-top: #CFC4B0;
+  --shelf-plank-mid: #BEB099;
+  --shelf-plank-bottom: #A4947C;
+  --shelf-plank-lip: rgba(18, 21, 28, 0.26);
+  --shelf-bracket-bg: #8E7F68;
+  --shelf-shadow: rgba(18, 21, 28, 0.24);
+  --shelf-shadow-soft: rgba(18, 21, 28, 0.09);
+
+  --card-back-bg: #181C24;
+  --sheen-mid: rgba(140, 109, 56, 0.11);
+  --sheen-peak: rgba(140, 109, 56, 0.18);
+
+  /* Awards Cabinet Tokens (used exclusively inside Recognition cabinet) */
+  --bronze: #A87445;
+  --brass: #C8B58A;
+
+  --ambient-top-gold: rgba(168, 134, 72, 0.11);
+  --ambient-top-blue: rgba(13, 125, 229, 0.05);
+
+  /* Typography */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale (4 / 8 / 16 / 24 / 48 / 96) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-12: 48px;
+  --space-24: 96px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-sheen: 760ms;
+}
+
+/* ============================================================================
+   NOIR EDITORIAL DARK MODE (Lifted Obsidian + High-Visibility Ivory & Silver)
+   Balanced dark luxury with crisp AA/AAA readability across every element.
+   ============================================================================ */
+.dark {
+  --bg-canvas: #0F1218;
+  --bg-canvas-deep: #0B0E13;
+  --bg-surface: #171B24;
+  --bg-surface-muted: #141820;
+  --bg-surface-hover: #1E2430;
+  --bg-stage: #12161E;
+
+  --text-primary: #F5F2EC;
+  --text-secondary: #D2D7E0;
+  --text-muted: #A9B1BE;
+
+  --accent: #D7C08E;
+  --accent-strong: #EAD7AC;
+  --accent-soft: rgba(215, 192, 142, 0.14);
+  --color-sf-blue: #2FA0FF;
+
+  --btn-primary-bg: #F3EFE7;
+  --btn-primary-bg-hover: #FFFFFF;
+  --btn-primary-text: #0F1218;
+
+  --hairline: rgba(215, 192, 142, 0.24);
+  --hairline-strong: rgba(234, 215, 172, 0.48);
+  --hairline-subtle: rgba(245, 242, 236, 0.14);
+
+  --panel-grad-start: rgba(28, 33, 44, 0.96);
+  --panel-grad-mid: rgba(22, 26, 35, 0.98);
+  --panel-grad-end: rgba(17, 21, 28, 0.99);
+  --panel-inset-highlight: rgba(245, 242, 236, 0.07);
+
+  --shelf-bay-bg: #0A0D13;
+  --shelf-bay-top-glow: rgba(215, 192, 142, 0.09);
+  --shelf-bay-inset: rgba(0, 0, 0, 0.62);
+
+  --spine-g1: #2E3649;
+  --spine-g2: #242B3B;
+  --spine-g3: #283042;
+  --spine-g4: #1B2130;
+  --spine-g5: #141925;
+  --spine-border: rgba(215, 192, 142, 0.34);
+  --spine-border-hover: rgba(234, 215, 172, 0.85);
+  --spine-highlight: rgba(255, 250, 240, 0.14);
+
+  --shelf-ledge-bevel: rgba(234, 215, 172, 0.72);
+  --shelf-plank-top: #323A4C;
+  --shelf-plank-mid: #232A38;
+  --shelf-plank-bottom: #151A24;
+  --shelf-plank-lip: rgba(0, 0, 0, 0.8);
+  --shelf-bracket-bg: #1B212E;
+  --shelf-shadow: rgba(0, 0, 0, 0.74);
+  --shelf-shadow-soft: rgba(0, 0, 0, 0.28);
+
+  --card-back-bg: #11151D;
+  --sheen-mid: rgba(215, 192, 142, 0.1);
+  --sheen-peak: rgba(234, 215, 172, 0.18);
+
+  /* Awards Cabinet Tokens (used exclusively inside Recognition cabinet) */
+  --bronze: #A87445;
+  --brass: #C8B58A;
+
+  --ambient-top-gold: rgba(215, 192, 142, 0.1);
+  --ambient-top-blue: rgba(47, 160, 255, 0.055);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    color-scheme: light;
+    transition: background-color 280ms ease, color 280ms ease;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    letter-spacing: 0.01em;
+    line-height: 1.65;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+/* Skip Link */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 24px;
+  z-index: 100;
+  padding: 12px 20px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--accent);
+  font-size: 0.875rem;
+  transition: transform 200ms var(--ease-editorial);
+}
+
+.skip-link:focus {
+  top: 20px;
+}
+
+/* Subtle 3% Film Grain Overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Ambient Gallery Lighting Wash */
+.gallery-ambient-light {
+  background:
+    radial-gradient(56% 44% at 72% 18%, var(--ambient-top-gold) 0%, transparent 74%),
+    radial-gradient(42% 36% at 16% 24%, var(--ambient-top-blue) 0%, transparent 70%);
+}
+
+/* Theme-Aware Luxury Architectural Panel */
+.luxury-panel {
+  background: linear-gradient(
+    165deg,
+    var(--panel-grad-start) 0%,
+    var(--panel-grad-mid) 52%,
+    var(--panel-grad-end) 100%
+  );
+  box-shadow: inset 0 1px 0 var(--panel-inset-highlight);
+}
+
+/* Slow Champagne Sheen Across Cards & Buttons */
+.sheen-surface {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 360ms var(--ease-editorial),
+    background-color 360ms var(--ease-editorial),
+    transform 360ms var(--ease-editorial);
+}
+
+.sheen-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    var(--sheen-mid) 47%,
+    var(--sheen-peak) 52%,
+    transparent 80%
+  );
+  transform: translateX(-115%);
+  transition: transform var(--duration-sheen) var(--ease-editorial);
+  pointer-events: none;
+}
+
+.sheen-surface:hover::after,
+.sheen-surface:focus-visible::after {
+  transform: translateX(115%);
+}
+
+.sheen-surface:hover {
+  border-color: var(--hairline-strong);
+}
+
+/* Editorial Link Underline Sweep */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 360ms var(--ease-editorial);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after,
+.editorial-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Book Spine Pronounced Cylindrical Clothbound Bevel */
+.book-spine {
+  background: linear-gradient(
+    90deg,
+    var(--spine-g1) 0%,
+    var(--spine-g2) 18%,
+    var(--spine-g3) 48%,
+    var(--spine-g4) 84%,
+    var(--spine-g5) 100%
+  );
+  border-color: var(--spine-border);
+  box-shadow:
+    inset 2px 0 0 var(--spine-highlight),
+    inset -2px 0 4px var(--shelf-shadow-soft),
+    0 12px 20px -10px var(--shelf-shadow);
+}
+
+.book-spine:hover,
+.book-spine:focus-visible {
+  border-color: var(--spine-border-hover);
+  box-shadow:
+    inset 2px 0 0 var(--spine-highlight),
+    inset -2px 0 4px var(--shelf-shadow-soft),
+    0 20px 28px -12px var(--shelf-shadow);
+}
+
+/* Recessed Architectural Bookshelf Alcove */
+.shelf-alcove {
+  background:
+    radial-gradient(
+      72% 48% at 50% 0%,
+      var(--shelf-bay-top-glow) 0%,
+      transparent 75%
+    ),
+    var(--shelf-bay-bg);
+  box-shadow:
+    inset 0 14px 28px -18px var(--shelf-bay-inset),
+    inset 0 1px 0 var(--hairline-subtle);
+}
+
+/* Writing Row Title Hairline Draw */
+.writing-title-underline {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: background-size 520ms var(--ease-editorial);
+}
+
+.group:hover .writing-title-underline,
+.group:focus-visible .writing-title-underline {
+  background-size: 100% 1px;
+}
+
+/* Tabular Figures */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slow Low-Contrast Marquee */
+@keyframes editorial-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: editorial-marquee 58s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Calm 1.5px Deck Breathing Motion */
+@keyframes deck-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+.deck-breathing {
+  animation: deck-breathe 4.6s ease-in-out infinite;
+}
+
+/* Museum Awards Cabinet Velvet Back Panel & Slow Glass Glare Drift */
+.cabinet-velvet {
+  background-color: #0b0d12;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E"),
+    radial-gradient(110% 85% at 50% 0%, #171c26 0%, #10131a 52%, #090b10 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 180px 180px, 100% 100%;
+}
+
+@keyframes cabinet-glare-drift {
+  0% {
+    transform: translate3d(-65%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.048;
+  }
+  84% {
+    opacity: 0.042;
+  }
+  100% {
+    transform: translate3d(165%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.cabinet-glass-glare {
+  animation: cabinet-glare-drift 12.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .deck-breathing,
+  .cabinet-glass-glare {
+    animation: none;
+  }
+
+  .cabinet-glass-glare {
+    opacity: 0;
+  }
+
+  .sheen-surface::after,
+  .editorial-link::after {
+    transition: none;
+  }
+
+  .film-grain {
+    opacity: 0.018;
+  }
+}
