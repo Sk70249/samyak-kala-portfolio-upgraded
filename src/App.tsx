@@ -28,8 +28,16 @@ export { RESUME_URL };
 export type ThemeMode = 'dark' | 'light';
 
 export default function App() {
-  const { isTouchDevice, prefersReducedMotion, isDesktop } =
-    useDeviceCapabilities();
+  const {
+    isTouchDevice,
+    prefersReducedMotion,
+    isDesktop,
+    isMobile,
+    isPortrait,
+    isLowPowerDevice,
+    isTabVisible,
+  } = useDeviceCapabilities();
+
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof document === 'undefined') return 'dark';
     return document.documentElement.classList.contains('dark')
@@ -40,7 +48,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>('about');
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Sync dark/light class, localStorage, and mobile browser theme-color
+  // Sync dark/light class, localStorage, and mobile browser theme-color (#0A0C10 in dark mode)
   useEffect(() => {
     const isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
@@ -53,7 +61,7 @@ export default function App() {
       'meta[name="theme-color"]'
     );
     if (metaTheme) {
-      metaTheme.content = isDark ? '#0F1218' : '#F5F2EC';
+      metaTheme.content = isDark ? '#0A0C10' : '#F5F2EC';
     }
   }, [theme]);
 
@@ -61,9 +69,9 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Smooth scrolling with Lenis synced to GSAP ScrollTrigger
+  // Smooth scrolling with Lenis on fine-pointer desktop; preserve native momentum scroll on touch devices
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || isTouchDevice) {
       lenisRef.current = null;
       return;
     }
@@ -72,7 +80,6 @@ export default function App() {
       duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4,
     });
 
     lenisRef.current = lenis;
@@ -90,16 +97,30 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, isTouchDevice]);
 
-  // Refresh ScrollTrigger once preloader finishes or viewport breakpoint changes
+  // Live ScrollTrigger refresh on preloader finish, resize, and orientation change without reload
   useEffect(() => {
     if (!heroReady) return;
-    const id = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 120);
-    return () => window.clearTimeout(id);
-  }, [heroReady, isDesktop]);
+    let rafTimer: number | null = null;
+
+    const scheduleRefresh = () => {
+      if (rafTimer !== null) window.clearTimeout(rafTimer);
+      rafTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 140);
+    };
+
+    scheduleRefresh();
+    window.addEventListener('orientationchange', scheduleRefresh);
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+
+    return () => {
+      if (rafTimer !== null) window.clearTimeout(rafTimer);
+      window.removeEventListener('orientationchange', scheduleRefresh);
+      window.removeEventListener('resize', scheduleRefresh);
+    };
+  }, [heroReady, isDesktop, isPortrait]);
 
   // Active section tracking for champagne nav highlight
   useEffect(() => {
@@ -123,7 +144,7 @@ export default function App() {
     return () => {
       triggers.forEach((t) => t.kill());
     };
-  }, [isDesktop, prefersReducedMotion]);
+  }, [isDesktop, isPortrait, prefersReducedMotion]);
 
   const handleNavigate = useCallback(
     (sectionId: string) => {
@@ -159,7 +180,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-300">
+    <div className="relative min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-300">
       {/* Accessible Skip Link */}
       <a href="#main-content" className="skip-link">
         Skip to main content
@@ -168,19 +189,21 @@ export default function App() {
       {/* Subtle 3% Film Grain */}
       <div className="film-grain" aria-hidden="true" />
 
-      {/* Desktop-only champagne cursor */}
+      {/* Desktop fine-pointer champagne cursor */}
       <CustomCursor enabled={!isTouchDevice && !prefersReducedMotion} />
 
-      {/* First-visit Editorial Preloader */}
+      {/* First-visit Editorial Preloader (~1.2s on mobile) */}
       <Preloader
+        isMobile={isMobile}
         prefersReducedMotion={prefersReducedMotion}
         onComplete={handlePreloaderComplete}
       />
 
-      {/* Minimal Fixed Navigation with Light/Dark Toggle */}
+      {/* Minimal Fixed Navigation + Full-Screen Mobile Clip-Path Overlay */}
       <Navbar
         activeSection={activeSection}
         theme={theme}
+        prefersReducedMotion={prefersReducedMotion}
         onToggleTheme={handleToggleTheme}
         onNavigate={handleNavigate}
       />
@@ -190,32 +213,48 @@ export default function App() {
         <Hero
           ready={heroReady}
           theme={theme}
+          isDesktop={isDesktop}
+          isMobile={isMobile}
           isTouchDevice={isTouchDevice}
+          isLowPowerDevice={isLowPowerDevice}
           prefersReducedMotion={prefersReducedMotion}
           onViewProjects={() => handleNavigate('projects')}
         />
 
-        <AboutSection prefersReducedMotion={prefersReducedMotion} />
+        <AboutSection
+          isMobile={isMobile}
+          prefersReducedMotion={prefersReducedMotion}
+        />
 
         <ExperienceSection
           isDesktop={isDesktop}
+          isPortrait={isPortrait}
+          isTouchDevice={isTouchDevice}
           prefersReducedMotion={prefersReducedMotion}
         />
 
         <ProjectsSection
           isTouchDevice={isTouchDevice}
+          isMobile={isMobile}
+          isTabVisible={isTabVisible}
           prefersReducedMotion={prefersReducedMotion}
         />
 
         <WritingSection
           isTouchDevice={isTouchDevice}
+          isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
         />
 
-        <SkillsSection prefersReducedMotion={prefersReducedMotion} />
+        <SkillsSection
+          isMobile={isMobile}
+          prefersReducedMotion={prefersReducedMotion}
+        />
 
         <CertificatesSection
           isTouchDevice={isTouchDevice}
+          isMobile={isMobile}
+          isTabVisible={isTabVisible}
           prefersReducedMotion={prefersReducedMotion}
         />
       </main>
@@ -223,6 +262,7 @@ export default function App() {
       {/* Contact & Editorial Footer */}
       <ContactFooter
         isTouchDevice={isTouchDevice}
+        isTabVisible={isTabVisible}
         prefersReducedMotion={prefersReducedMotion}
         onBackToTop={() => handleNavigate('top')}
         onNavigate={handleNavigate}

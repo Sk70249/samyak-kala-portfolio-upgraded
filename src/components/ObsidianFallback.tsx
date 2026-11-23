@@ -37,7 +37,7 @@ export function ObsidianStaticSurface({
   } as const;
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[580px] items-center justify-center lg:w-[114%] lg:max-w-[740px]">
+    <div className="relative mx-auto flex aspect-square w-full max-w-[330px] items-center justify-center sm:max-w-[450px] lg:w-[96%] lg:max-w-[628px]">
       {/* Organic circular ambient halo — zero rectangular frame or edge */}
       <div
         aria-hidden="true"
@@ -88,6 +88,9 @@ export function ObsidianStaticSurface({
           <img
             src={avatarSrc}
             alt={`${PROFILE.name}, ${PROFILE.role}`}
+            width={640}
+            height={640}
+            decoding="async"
             referrerPolicy="no-referrer"
             className={`h-[94%] w-[94%] object-contain object-center transition-opacity duration-500 ${
               isDark

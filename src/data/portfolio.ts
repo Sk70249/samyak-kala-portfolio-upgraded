@@ -32,15 +32,17 @@ export interface SkillGroup {
 export const PROFILE = {
   name: 'Samyak Kala',
   monogram: 'SK',
-  role: 'Salesforce Developer',
+  role: 'Software Developer',
   status: 'Open to roles',
   location: 'Indore, India',
   email: 'sam2452344@gmail.com',
   phone: '+91 XXXX-XXXXXX',
-  heroSubline: 'Salesforce developer building scalable, reliable systems.',
-  heroSmallLine: 'Apex, Lightning Web Components, CPQ and integrations. 5+ years.',
+  heroSubline:
+    'Software developer specialized in Salesforce, building scalable, reliable systems.',
+  heroSmallLine:
+    'Python, Apex, Lightning Web Components, JavaScript and integrations. 5+ years.',
   summary:
-    'Salesforce Developer with 5+ years in Apex, Lightning Web Components, Triggers, Flows, API integrations, automation and data migration using Python and JavaScript. Automated repetitive processes by 50%.',
+    'Software Developer specializing in Salesforce, with 5+ years of experience building scalable applications and enterprise integrations. Proficient in Apex, Lightning Web Components, JavaScript, TypeScript and Python, with strong experience in Flows, REST/SOAP APIs, automation, data migration and CI/CD. Automated repetitive processes by 50%, improving efficiency and data integrity for banking, insurance, healthcare, security and other domain clients. Salesforce Certified Platform Developer I and II, with hands-on Gen AI development experience.',
   socials: {
     linkedin: 'https://www.linkedin.com/in/samyak-kala-933a77169/',
     github: 'https://github.com/Sk70249',

@@ -92,12 +92,12 @@
    Balanced dark luxury with crisp AA/AAA readability across every element.
    ============================================================================ */
 .dark {
-  --bg-canvas: #0F1218;
-  --bg-canvas-deep: #0B0E13;
-  --bg-surface: #171B24;
+  --bg-canvas: #0A0C10;
+  --bg-canvas-deep: #0A0C10;
+  --bg-surface: #12151B;
   --bg-surface-muted: #141820;
   --bg-surface-hover: #1E2430;
-  --bg-stage: #12161E;
+  --bg-stage: #12151B;
 
   --text-primary: #F5F2EC;
   --text-secondary: #D2D7E0;
@@ -161,20 +161,43 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     scroll-behavior: auto;
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+    overflow-x: clip;
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
     transition: background-color 280ms ease, color 280ms ease;
   }
 
   html.dark {
+    background-color: #0A0C10;
     color-scheme: dark;
   }
 
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
+    font-size: 16px;
     letter-spacing: 0.01em;
     line-height: 1.65;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html.dark body {
+    background-color: #0A0C10;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 
   ::selection {
@@ -275,13 +298,8 @@
   pointer-events: none;
 }
 
-.sheen-surface:hover::after,
 .sheen-surface:focus-visible::after {
   transform: translateX(115%);
-}
-
-.sheen-surface:hover {
-  border-color: var(--hairline-strong);
 }
 
 /* Editorial Link Underline Sweep */
@@ -304,7 +322,6 @@
   transition: transform 360ms var(--ease-editorial);
 }
 
-.editorial-link:hover::after,
 .editorial-link:focus-visible::after,
 .editorial-link[data-active="true"]::after {
   transform: scaleX(1);
@@ -326,9 +343,17 @@
     inset 2px 0 0 var(--spine-highlight),
     inset -2px 0 4px var(--shelf-shadow-soft),
     0 12px 20px -10px var(--shelf-shadow);
+  height: var(--spine-h-mobile, 224px);
+  width: var(--spine-w-mobile, 56px);
 }
 
-.book-spine:hover,
+@media (min-width: 768px) {
+  .book-spine {
+    height: var(--spine-h-desktop, 280px);
+    width: var(--spine-w-desktop, 70px);
+  }
+}
+
 .book-spine:focus-visible {
   border-color: var(--spine-border-hover);
   box-shadow:
@@ -351,6 +376,16 @@
     inset 0 1px 0 var(--hairline-subtle);
 }
 
+/* Horizontal Shelf Scrollbar Hide + Clean Touch Momentum */
+.shelf-scroll-row {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.shelf-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
 /* Writing Row Title Hairline Draw */
 .writing-title-underline {
   background-image: linear-gradient(var(--accent), var(--accent));
@@ -361,9 +396,47 @@
   transition: background-size 520ms var(--ease-editorial);
 }
 
-.group:hover .writing-title-underline,
 .group:focus-visible .writing-title-underline {
   background-size: 100% 1px;
+}
+
+/* Hover-only interactions strictly gated to fine hover-capable pointers */
+@media (hover: hover) and (pointer: fine) {
+  .sheen-surface:hover::after {
+    transform: translateX(115%);
+  }
+
+  .sheen-surface:hover {
+    border-color: var(--hairline-strong);
+  }
+
+  .editorial-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .book-spine:hover {
+    border-color: var(--spine-border-hover);
+    box-shadow:
+      inset 2px 0 0 var(--spine-highlight),
+      inset -2px 0 4px var(--shelf-shadow-soft),
+      0 20px 28px -12px var(--shelf-shadow);
+  }
+
+  .group:hover .writing-title-underline {
+    background-size: 100% 1px;
+  }
+
+  .marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Coarse pointer safeguards: never display pointer-only custom cursors */
+@media (pointer: coarse) {
+  .custom-cursor-layer {
+    display: none !important;
+  }
 }
 
 /* Tabular Figures */
@@ -386,10 +459,6 @@
   width: max-content;
   animation: editorial-marquee 58s linear infinite;
   will-change: transform;
-}
-
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
 }
 
 /* Calm 1.5px Deck Breathing Motion */
@@ -438,6 +507,73 @@
   will-change: transform, opacity;
 }
 
+.anim-paused {
+  animation-play-state: paused !important;
+}
+
+/* Mobile Overlay Clip-Path Reveal */
+.mobile-menu-overlay {
+  transition: clip-path 600ms var(--ease-editorial), opacity 320ms ease;
+}
+
+/* ============================================================================
+   LANDSCAPE PHONE ADAPTATIONS (max-height: 500px)
+   Compact vertical rhythm, no cut-offs, side-by-side deck & lightbox.
+   ============================================================================ */
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-header-bar {
+    height: 3.25rem;
+  }
+
+  .hero-section-shell {
+    min-height: auto !important;
+    padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .hero-scroll-hint {
+    display: none !important;
+  }
+
+  .landscape-compact-section {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+
+  .projects-deck-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 1.5rem !important;
+    align-items: start !important;
+  }
+
+  .projects-deck-col {
+    grid-column: span 5 / span 5 !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .projects-detail-col {
+    grid-column: span 7 / span 7 !important;
+    min-height: 300px !important;
+  }
+
+  .lightbox-body-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  .lightbox-stage-col {
+    grid-column: span 7 / span 7 !important;
+    min-height: 0 !important;
+    border-bottom-width: 0 !important;
+    border-right-width: 1px !important;
+  }
+
+  .lightbox-details-col {
+    grid-column: span 5 / span 5 !important;
+    overflow-y: auto !important;
+  }
+}
+
 /* Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
@@ -451,7 +587,8 @@
   }
 
   .sheen-surface::after,
-  .editorial-link::after {
+  .editorial-link::after,
+  .mobile-menu-overlay {
     transition: none;
   }
 

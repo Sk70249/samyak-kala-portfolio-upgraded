@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { PROFILE } from '../data/portfolio';
+import { lockBodyScroll } from '../utils/scrollLock';
 
 const STORAGE_KEY = 'sk_editorial_preloader_seen';
 
 interface PreloaderProps {
+  isMobile: boolean;
   prefersReducedMotion: boolean;
   onComplete: () => void;
 }
 
 export function Preloader({
+  isMobile,
   prefersReducedMotion,
   onComplete,
 }: PreloaderProps) {
@@ -43,12 +46,22 @@ export function Preloader({
     const caption = captionRef.current;
     if (!overlay || !monogram || !hairline || !caption) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll();
+    let unlocked = false;
+    const safeUnlock = () => {
+      if (!unlocked) {
+        unlocked = true;
+        releaseScrollLock();
+      }
+    };
+
+    // Short ~1.15s sequence on mobile vs ~1.7s on desktop; never blocks scroll after ending
+    const speed = isMobile ? 0.64 : 1;
+    const yShift = isMobile ? 7 : 12;
 
     const tl = gsap.timeline({
       onComplete: () => {
-        document.body.style.overflow = prevOverflow;
+        safeUnlock();
         try {
           sessionStorage.setItem(STORAGE_KEY, '1');
         } catch {
@@ -64,42 +77,42 @@ export function Preloader({
 
     tl.fromTo(
       monogram,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out' }
+      { opacity: 0, y: yShift },
+      { opacity: 1, y: 0, duration: 0.36 * speed, ease: 'power3.out' }
     )
       .fromTo(
         caption,
         { opacity: 0 },
-        { opacity: 1, duration: 0.28, ease: 'power2.out' },
-        '-=0.22'
+        { opacity: 1, duration: 0.28 * speed, ease: 'power2.out' },
+        `-=${0.22 * speed}`
       )
       .fromTo(
         hairline,
         { scaleX: 0 },
-        { scaleX: 1, duration: 0.78, ease: 'power2.inOut' },
-        '-=0.14'
+        { scaleX: 1, duration: 0.72 * speed, ease: 'power2.inOut' },
+        `-=${0.14 * speed}`
       )
       .to([monogram, caption], {
         opacity: 0,
-        y: -10,
-        duration: 0.28,
+        y: -yShift,
+        duration: 0.26 * speed,
         ease: 'power2.in',
       })
       .to(
         overlay,
         {
           clipPath: 'inset(0% 0% 100% 0%)',
-          duration: 0.52,
+          duration: 0.46 * speed,
           ease: 'power4.inOut',
         },
-        '-=0.1'
+        `-=${0.08 * speed}`
       );
 
     return () => {
       tl.kill();
-      document.body.style.overflow = prevOverflow;
+      safeUnlock();
     };
-  }, [shouldRender, onComplete]);
+  }, [shouldRender, isMobile, onComplete]);
 
   if (!shouldRender) return null;
 
@@ -108,7 +121,7 @@ export function Preloader({
       ref={overlayRef}
       aria-hidden="true"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[var(--bg-canvas-deep)] px-6"
+      className="fixed inset-0 z-[80] flex h-[100dvh] flex-col items-center justify-center bg-[var(--bg-canvas-deep)] px-6"
     >
       <div className="flex w-full max-w-[260px] flex-col items-center gap-6">
         <div

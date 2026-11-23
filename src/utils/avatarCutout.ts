@@ -1,5 +1,6 @@
-export const AVATAR_IMAGE_URL =
-  '/assets/aistudio/Gemini_Generated_Image_pwx673pwx673pwx6_095c2015.png';
+import avatarSkUrl from '../assets/images/avatar_sk_monogram_1795372299146.jpg';
+
+export const AVATAR_IMAGE_URL = avatarSkUrl;
 
 export interface KeyedAvatarAsset {
   canvas: HTMLCanvasElement;

@@ -302,8 +302,8 @@ function AvatarSculptureGroup({
   }, [isDark, materials]);
 
   const geometries = useMemo(() => {
-    const avatarPlane = new THREE.PlaneGeometry(2.86, 2.86, 44, 44);
-    const haloRing = new THREE.TorusGeometry(1.28, 0.0055, 16, 128);
+    const avatarPlane = new THREE.PlaneGeometry(2.43, 2.43, 44, 44);
+    const haloRing = new THREE.TorusGeometry(1.09, 0.005, 16, 128);
 
     return {
       avatarPlane,
@@ -416,8 +416,17 @@ export default function ObsidianSculpture({
   const pointerRef = useRef({ x: 0, y: 0 });
   const hoveredRef = useRef(false);
   const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden
+  );
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
   const isDark = theme === 'dark';
+
+  useEffect(() => {
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -463,7 +472,7 @@ export default function ObsidianSculpture({
         hoveredRef.current = false;
       }}
       aria-label="Interactive 3D portrait of Samyak Kala"
-      className="relative mx-auto aspect-square w-full max-w-[600px] lg:w-[116%] lg:max-w-[760px]"
+      className="relative mx-auto aspect-square w-full max-w-[510px] lg:w-[98%] lg:max-w-[646px]"
     >
       {/* Organic circular ambient halo harmonizing avatar with website background */}
       <div
@@ -498,7 +507,7 @@ export default function ObsidianSculpture({
       >
         <Canvas
           dpr={isSoftwareGl ? 1 : [1, 1.5]}
-          frameloop={inView && !prefersReducedMotion ? 'always' : 'demand'}
+          frameloop={inView && tabVisible && !prefersReducedMotion ? 'always' : 'demand'}
           camera={{ position: [0, 0, 4.5], fov: 38 }}
           gl={{
             antialias: !isSoftwareGl,
@@ -532,7 +541,7 @@ export default function ObsidianSculpture({
           <AvatarSculptureGroup
             pointerRef={pointerRef}
             hoveredRef={hoveredRef}
-            paused={!inView}
+            paused={!inView || !tabVisible}
             prefersReducedMotion={prefersReducedMotion}
             isDark={isDark}
           />

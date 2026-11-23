@@ -6,6 +6,7 @@ import { ALL_SKILLS_FLAT, SKILL_GROUPS } from '../data/portfolio';
 gsap.registerPlugin(ScrollTrigger);
 
 interface SkillsSectionProps {
+  isMobile: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -95,7 +96,10 @@ function CornerTicks() {
   );
 }
 
-export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
+export function SkillsSection({
+  isMobile,
+  prefersReducedMotion,
+}: SkillsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeFilter, setActiveFilter] = useState<DomainFilter>('All');
@@ -125,11 +129,11 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
       if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: isMobile ? 11 : 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.72,
+            duration: 0.7,
             stagger: 0.08,
             ease: 'power3.out',
             scrollTrigger: {
@@ -143,16 +147,16 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [isMobile, prefersReducedMotion]);
 
   return (
     <section
       id="skills"
       ref={sectionRef}
       aria-labelledby="skills-heading"
-      className="border-t border-[var(--hairline-subtle)] py-24 md:py-32"
+      className="landscape-compact-section border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-16">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
         {/* Section Header */}
         <div className="grid grid-cols-1 gap-6 pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-3">
@@ -181,11 +185,11 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
           </div>
         </div>
 
-        {/* Clean Editorial Domain Filter Bar */}
+        {/* Clean Editorial Domain Filter Bar (44px touch targets, 8px+ spacing) */}
         <div
           role="tablist"
           aria-label="Filter technical capabilities by domain"
-          className="mb-10 flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-b border-[var(--hairline-subtle)] py-3"
+          className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-b border-[var(--hairline-subtle)] py-2 sm:mb-10 sm:gap-x-7 sm:py-3"
         >
           {FILTER_OPTIONS.map((opt) => {
             const isSelected = activeFilter === opt.id;
@@ -202,7 +206,7 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => setActiveFilter(opt.id)}
-                className={`relative inline-flex min-h-[40px] items-center gap-2 py-2 text-[13px] tracking-[0.02em] transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative inline-flex min-h-[44px] items-center gap-2 py-2 text-sm tracking-[0.02em] transition-colors whitespace-nowrap shrink-0 sm:text-[13px] ${
                   isSelected
                     ? 'font-medium text-[var(--text-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -221,7 +225,7 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
                 {isSelected && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[13px] h-[2px] bg-[var(--accent)]"
+                    className="absolute inset-x-0 -bottom-[9px] h-[2px] bg-[var(--accent)] sm:-bottom-[13px]"
                   />
                 )}
               </button>
@@ -395,15 +399,41 @@ export function SkillsSection({ prefersReducedMotion }: SkillsSectionProps) {
   );
 }
 
-export function SkillsMarquee() {
+export function SkillsMarquee({
+  isTabVisible = true,
+}: {
+  isTabVisible?: boolean;
+}) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const paused = !inView || !isTabVisible;
+
   return (
-    <div className="marquee-wrapper overflow-hidden border-t border-b border-[var(--hairline-subtle)] py-5">
+    <div
+      ref={wrapperRef}
+      className="marquee-wrapper hidden overflow-hidden border-t border-b border-[var(--hairline-subtle)] py-5 md:block"
+    >
       {/* Screen-reader accessible flat text fallback */}
       <p className="sr-only">
         Complete skills list: {ALL_SKILLS_FLAT.join(', ')}.
       </p>
 
-      <div aria-hidden="true" className="marquee-track">
+      <div
+        aria-hidden="true"
+        className={`marquee-track ${paused ? 'anim-paused' : ''}`}
+      >
         {[0, 1].map((loopIdx) => (
           <div
             key={loopIdx}

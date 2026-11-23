@@ -15,6 +15,8 @@ interface RecognitionCabinetProps {
   cabinetRowIndex: number;
   focusedGlobalIndex: number;
   isTouchDevice: boolean;
+  isMobile: boolean;
+  isTabVisible: boolean;
   prefersReducedMotion: boolean;
   registerItemRef: (globalIndex: number, el: HTMLButtonElement | null) => void;
   onFocusItem: (globalIndex: number) => void;
@@ -31,6 +33,8 @@ export function RecognitionCabinet({
   cabinetRowIndex,
   focusedGlobalIndex,
   isTouchDevice,
+  isMobile,
+  isTabVisible,
   prefersReducedMotion,
   registerItemRef,
   onFocusItem,
@@ -58,10 +62,23 @@ export function RecognitionCabinet({
 
   const [activeBay, setActiveBay] = useState<number | null>(null);
   const [guinnessImgError, setGuinnessImgError] = useState(false);
+  const [inView, setInView] = useState(false);
 
   const kaggleEntry = items.find((e) => e.cert.id === 'kaggle-bronze-medal') ?? items[0];
   const guinnessEntry =
     items.find((e) => e.cert.id === 'guinness-world-record-participation') ?? items[1];
+
+  // Track visibility so idle cabinet glass glare pauses when off-screen
+  useEffect(() => {
+    const el = cabinetRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // One-shot museum cabinet reveal on scroll (~1.1s, expo.out)
   useEffect(() => {
@@ -73,7 +90,7 @@ export function RecognitionCabinet({
       const plaques = plaqueRefs.current.filter(Boolean);
 
       gsap.set(spotlights, { opacity: 0 });
-      gsap.set(plaques, { opacity: 0, y: 14 });
+      gsap.set(plaques, { opacity: 0, y: isMobile ? 8 : 14 });
       if (revealGlareRef.current) {
         gsap.set(revealGlareRef.current, { xPercent: -120, opacity: 0 });
       }
@@ -126,7 +143,7 @@ export function RecognitionCabinet({
     return () => {
       ctx.revert();
     };
-  }, [prefersReducedMotion]);
+  }, [isMobile, prefersReducedMotion]);
 
   // Cleanup active medal animations & timers on unmount
   useEffect(() => {
@@ -311,14 +328,16 @@ export function RecognitionCabinet({
           />
         )}
 
-        {/* Faint glass front: continuous slow diagonal glare drift (under 6% opacity) */}
-        {!prefersReducedMotion && (
+        {/* Faint glass front: continuous slow diagonal glare drift (desktop fine-pointer only, paused off-screen/tab hidden) */}
+        {!prefersReducedMotion && !isMobile && !isTouchDevice && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
           >
             <div
-              className="cabinet-glass-glare absolute inset-y-0 left-0 w-[34%]"
+              className={`cabinet-glass-glare absolute inset-y-0 left-0 w-[34%] ${
+                !inView || !isTabVisible ? 'anim-paused' : ''
+              }`}
               style={{
                 background:
                   'linear-gradient(90deg, transparent 0%, rgba(236,232,225,0.85) 48%, rgba(200,181,138,0.55) 56%, transparent 100%)',
@@ -387,7 +406,7 @@ export function RecognitionCabinet({
               <div
                 className="absolute inset-x-0 top-0 h-[84%] transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{
-                  opacity: activeBay === 0 ? 1 : 0.85,
+                  opacity: isMobile || isTouchDevice ? 0.9 : activeBay === 0 ? 1 : 0.85,
                   background:
                     'radial-gradient(62% 76% at 50% 0%, rgba(200,181,138,0.17) 0%, rgba(200,181,138,0.06) 44%, transparent 78%)',
                 }}
@@ -789,7 +808,7 @@ export function RecognitionCabinet({
               <div
                 className="absolute inset-x-0 top-0 h-[84%] transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{
-                  opacity: activeBay === 1 ? 1 : 0.85,
+                  opacity: isMobile || isTouchDevice ? 0.9 : activeBay === 1 ? 1 : 0.85,
                   background:
                     'radial-gradient(62% 76% at 50% 0%, rgba(200,181,138,0.17) 0%, rgba(200,181,138,0.06) 44%, transparent 78%)',
                 }}

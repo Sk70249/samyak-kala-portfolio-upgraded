@@ -70,6 +70,10 @@ export function CustomCursor({ enabled }: CustomCursorProps) {
     };
 
     const animate = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       ringX += (mouseX - ringX) * 0.16;
       ringY += (mouseY - ringY) * 0.16;
 
@@ -78,14 +82,27 @@ export function CustomCursor({ enabled }: CustomCursorProps) {
       rafId = requestAnimationFrame(animate);
     };
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
     rafId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
-      cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [enabled]);
 
@@ -96,12 +113,12 @@ export function CustomCursor({ enabled }: CustomCursorProps) {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[70] -ml-1 -mt-1 h-2 w-2 rounded-full bg-[var(--accent)] opacity-0 transition-[opacity,background-color] duration-200 will-change-transform data-[expanded=true]:bg-[var(--text-primary)] data-[labeled=true]:opacity-0"
+        className="custom-cursor-layer pointer-events-none fixed left-0 top-0 z-[70] -ml-1 -mt-1 h-2 w-2 rounded-full bg-[var(--accent)] opacity-0 transition-[opacity,background-color] duration-200 will-change-transform data-[expanded=true]:bg-[var(--text-primary)] data-[labeled=true]:opacity-0"
       />
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[70] -ml-3.5 -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--accent)]/60 opacity-0 transition-[width,height,margin,border-color,opacity,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[expanded=true]:-ml-5 data-[expanded=true]:-mt-5 data-[expanded=true]:h-10 data-[expanded=true]:w-10 data-[expanded=true]:border-[var(--accent)] data-[expanded=true]:bg-[var(--accent-soft)] data-[labeled=true]:-ml-7 data-[labeled=true]:-mt-7 data-[labeled=true]:h-14 data-[labeled=true]:w-14 data-[labeled=true]:border-[var(--accent)] data-[labeled=true]:bg-[var(--bg-surface)]/95"
+        className="custom-cursor-layer pointer-events-none fixed left-0 top-0 z-[70] -ml-3.5 -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--accent)]/60 opacity-0 transition-[width,height,margin,border-color,opacity,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform data-[expanded=true]:-ml-5 data-[expanded=true]:-mt-5 data-[expanded=true]:h-10 data-[expanded=true]:w-10 data-[expanded=true]:border-[var(--accent)] data-[expanded=true]:bg-[var(--accent-soft)] data-[labeled=true]:-ml-7 data-[labeled=true]:-mt-7 data-[labeled=true]:h-14 data-[labeled=true]:w-14 data-[labeled=true]:border-[var(--accent)] data-[labeled=true]:bg-[var(--bg-surface)]/95"
       >
         <span
           ref={labelRef}

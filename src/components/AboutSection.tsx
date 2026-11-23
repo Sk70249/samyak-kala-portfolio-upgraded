@@ -6,10 +6,11 @@ import { ABOUT_STATS, PROFILE } from '../data/portfolio';
 gsap.registerPlugin(ScrollTrigger);
 
 interface AboutSectionProps {
+  isMobile: boolean;
   prefersReducedMotion: boolean;
 }
 
-export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
+export function AboutSection({ isMobile, prefersReducedMotion }: AboutSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
@@ -43,7 +44,7 @@ export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
         const items = statsRef.current.querySelectorAll('.stat-item');
         gsap.fromTo(
           items,
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: isMobile ? 11 : 18 },
           {
             opacity: 1,
             y: 0,
@@ -61,17 +62,17 @@ export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [isMobile, prefersReducedMotion]);
 
   return (
     <section
       id="about"
       ref={sectionRef}
       aria-labelledby="about-heading"
-      className="border-t border-[var(--hairline-subtle)] py-24 md:py-32"
+      className="landscape-compact-section border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-16">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Asymmetric Left Rail (3 cols) */}
           <div className="lg:col-span-3">
             <h2
@@ -81,7 +82,7 @@ export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">01</span>
               About
             </h2>
-            <p className="mt-4 max-w-[24ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-3 max-w-[26ch] text-base leading-relaxed text-[var(--text-secondary)] sm:mt-4 sm:text-sm">
               Architecture, automation, and dependable enterprise delivery.
             </p>
           </div>
@@ -90,7 +91,7 @@ export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
           <div className="lg:col-span-9">
             <p
               ref={textRef}
-              className="font-editorial max-w-[33ch] text-[clamp(2rem,3.6vw,3.45rem)] leading-[1.22] font-light tracking-[-0.012em] text-[var(--text-primary)]"
+              className="font-editorial max-w-[46ch] text-[clamp(1.25rem,2.7vw,2.58rem)] leading-[1.34] font-light tracking-[-0.01em] text-[var(--text-primary)]"
             >
               {words.map((word, idx) => (
                 <span
@@ -107,17 +108,23 @@ export function AboutSection({ prefersReducedMotion }: AboutSectionProps) {
             {/* Three quiet stat blocks with crisp hairline rhythm */}
             <div
               ref={statsRef}
-              className="mt-16 grid grid-cols-1 gap-8 border-t border-[var(--hairline)] pt-10 sm:grid-cols-3 sm:divide-x sm:divide-[var(--hairline-subtle)] lg:mt-20"
+              className="mt-12 grid grid-cols-1 gap-6 border-t border-[var(--hairline)] pt-8 sm:mt-16 sm:grid-cols-3 sm:gap-8 sm:divide-x sm:divide-[var(--hairline-subtle)] sm:pt-10 lg:mt-20"
             >
               {ABOUT_STATS.map((stat, idx) => (
                 <div
                   key={stat.label}
-                  className={`stat-item space-y-2 ${idx > 0 ? 'sm:pl-8' : ''}`}
+                  className={`stat-item space-y-1.5 sm:space-y-2 ${
+                    idx > 0
+                      ? 'border-t border-[var(--hairline-subtle)] pt-5 sm:border-t-0 sm:pt-0 sm:pl-8'
+                      : ''
+                  }`}
                 >
                   <div className="font-editorial tabular text-4xl font-light tracking-[-0.02em] text-[var(--accent-strong)] md:text-5xl">
                     {stat.value}
                   </div>
-                  <div className="text-sm text-[var(--text-secondary)]">{stat.label}</div>
+                  <div className="text-base text-[var(--text-secondary)] sm:text-sm">
+                    {stat.label}
+                  </div>
                 </div>
               ))}
             </div>

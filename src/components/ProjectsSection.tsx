@@ -9,6 +9,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface ProjectsSectionProps {
   isTouchDevice: boolean;
+  isMobile: boolean;
+  isTabVisible: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -117,6 +119,8 @@ function shuffleOrder(cards: ProjectCardData[]): ProjectCardData[] {
 
 export function ProjectsSection({
   isTouchDevice,
+  isMobile,
+  isTabVisible,
   prefersReducedMotion,
 }: ProjectsSectionProps) {
   const latticeBaseId = useId().replace(/:/g, '');
@@ -177,9 +181,11 @@ export function ProjectsSection({
       const leftHalf = nodes.slice(0, Math.ceil(nodes.length / 2));
       const rightHalf = nodes.slice(Math.ceil(nodes.length / 2));
 
+      const splitOffset = isMobile ? 42 : 66;
+
       // Split into two neat halves
       tl.to(leftHalf, {
-        x: -66,
+        x: -splitOffset,
         y: (i) => i * -2,
         rotation: -4.2,
         duration: 0.36,
@@ -188,7 +194,7 @@ export function ProjectsSection({
         .to(
           rightHalf,
           {
-            x: 66,
+            x: splitOffset,
             y: (i) => i * -2,
             rotation: 4.2,
             duration: 0.36,
@@ -224,7 +230,7 @@ export function ProjectsSection({
 
       shuffleTlRef.current = tl;
     },
-    [prefersReducedMotion]
+    [prefersReducedMotion, isMobile]
   );
 
   // Subtle quick deck re-square pulse after cycling a card back to the bottom
@@ -382,12 +388,12 @@ export function ProjectsSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawnCard, drawNextCard, drawPrevCard, returnToDeck]);
 
-  // Drag/swipe top card left or right (threshold ~80px) to draw
+  // Drag/swipe top card left or right (threshold 60px) to draw
   const handleTopCardDragEnd = (
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
-    if (Math.abs(info.offset.x) >= 80 || Math.abs(info.velocity.x) >= 480) {
+    if (Math.abs(info.offset.x) >= 60 || Math.abs(info.velocity.x) >= 420) {
       draggedRecentlyRef.current = true;
       window.setTimeout(() => {
         draggedRecentlyRef.current = false;
@@ -396,7 +402,7 @@ export function ProjectsSection({
       if (info.offset.x < 0) {
         drawNextCard();
       } else {
-        drawNextCard();
+        drawPrevCard();
       }
     }
   };
@@ -406,21 +412,22 @@ export function ProjectsSection({
     drawNextCard();
   };
 
-  const breathingActive = inView && !prefersReducedMotion && !isShuffling;
+  const breathingActive =
+    inView && isTabVisible && !prefersReducedMotion && !isShuffling;
 
   return (
     <section
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="relative border-t border-[var(--hairline-subtle)] py-24 md:py-32"
+      className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
       {/* Polite screen-reader live status region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-16">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
         {/* Section Header */}
         <div className="grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-3">
@@ -450,9 +457,9 @@ export function ProjectsSection({
         </div>
 
         {/* Two-Zone Asymmetric Layout: Left Deck (5 cols) + Right Drawn Card Stage (7 cols) */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+        <div className="projects-deck-grid grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Zone: Felt-Like Spotlight Stage + Deck + Shuffle Button */}
-          <div className="relative flex flex-col items-center justify-center rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-stage)] px-6 py-12 sm:py-14 lg:col-span-5 lg:min-h-[540px]">
+          <div className="projects-deck-col relative flex flex-col items-center justify-center rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-stage)] px-5 py-10 sm:px-6 sm:py-14 lg:col-span-5 lg:min-h-[540px]">
             {/* Subtle radial studio spotlight glow */}
             <div
               aria-hidden="true"
@@ -466,8 +473,8 @@ export function ProjectsSection({
             {/* Tactile Card Stack (5:7 playing-card proportions) */}
             <div
               ref={deckWrapperRef}
-              className={`relative z-10 aspect-[5/7] w-[216px] sm:w-[244px] ${
-                breathingActive ? 'deck-breathing' : ''
+              className={`relative z-10 aspect-[5/7] w-[198px] sm:w-[236px] ${
+                breathingActive ? 'deck-breathing' : 'anim-paused'
               }`}
             >
               {/* Single accessible button representing the deck */}
@@ -549,20 +556,29 @@ export function ProjectsSection({
               </button>
             </div>
 
-            {/* Deck Controls: Shuffle Button + Quiet Hint */}
-            <div className="relative z-10 mt-9 flex flex-col items-center gap-3">
-              <div className="flex items-center gap-4">
+            {/* Deck Controls: 48px Touch Targets for Draw & Shuffle + Quiet Hint */}
+            <div className="relative z-10 mt-8 flex w-full flex-col items-center gap-3 sm:mt-9">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={drawNextCard}
+                  disabled={isShuffling}
+                  className="sheen-surface inline-flex min-h-[48px] items-center gap-2 border border-[var(--hairline-strong)] bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-medium tracking-[0.02em] text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-bg-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 sm:hidden"
+                >
+                  <span>{drawnCard ? 'Draw next' : 'Draw card'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleShuffle}
                   disabled={isShuffling}
-                  className="sheen-surface luxury-panel inline-flex min-h-[42px] items-center gap-2 border border-[var(--hairline)] px-5 py-2 text-xs tracking-[0.03em] text-[var(--text-primary)] transition-colors hover:text-[var(--accent-strong)] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="sheen-surface luxury-panel inline-flex min-h-[48px] items-center gap-2 border border-[var(--hairline)] px-5 py-2.5 text-sm tracking-[0.02em] text-[var(--text-primary)] transition-colors hover:text-[var(--accent-strong)] disabled:opacity-50 whitespace-nowrap shrink-0 sm:text-xs"
                 >
                   <Shuffle className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   <span>Shuffle</span>
                 </button>
 
-                <span className="font-mono-tech text-[11px] text-[var(--text-secondary)]">
+                <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
                   {drawnPosition > 0
                     ? `${String(drawnPosition).padStart(2, '0')} / ${String(
                         PROJECTS.length
@@ -571,16 +587,16 @@ export function ProjectsSection({
                 </span>
               </div>
 
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="text-center text-xs text-[var(--text-muted)]">
                 {isTouchDevice
-                  ? 'Tap or swipe card to draw'
+                  ? 'Tap or swipe card left/right to draw'
                   : 'Click, drag, or use arrow keys to draw'}
               </p>
             </div>
           </div>
 
           {/* Right Zone: Reserved Drawn Card Detail Stage (7 cols, zero layout shift) */}
-          <div className="relative flex min-h-[470px] items-stretch lg:col-span-7 lg:min-h-[540px] [perspective:1200px]">
+          <div className="projects-detail-col relative flex min-h-[450px] items-stretch sm:min-h-[470px] lg:col-span-7 lg:min-h-[540px] [perspective:1200px]">
             <AnimatePresence mode="wait" initial={false}>
               {!drawnCard ? (
                 /* Empty Drawn-Card Outline State */
@@ -617,11 +633,11 @@ export function ProjectsSection({
                       ? { opacity: 0 }
                       : {
                           opacity: 0.4,
-                          x: isTouchDevice ? 0 : -110,
-                          y: isTouchDevice ? -42 : -22,
+                          x: isMobile || isTouchDevice ? 0 : -110,
+                          y: isMobile || isTouchDevice ? -25 : -22,
                           rotateY: 168,
-                          rotateZ: isTouchDevice ? 0 : -5,
-                          scale: 0.74,
+                          rotateZ: isMobile || isTouchDevice ? 0 : -5,
+                          scale: 0.78,
                         }
                   }
                   animate={
@@ -641,16 +657,16 @@ export function ProjectsSection({
                       ? { opacity: 0 }
                       : {
                           opacity: 0,
-                          x: isTouchDevice ? 0 : -85,
-                          y: isTouchDevice ? -28 : 18,
+                          x: isMobile || isTouchDevice ? 0 : -85,
+                          y: isMobile || isTouchDevice ? -17 : 18,
                           rotateY: -152,
-                          scale: 0.78,
+                          scale: 0.82,
                         }
                   }
                   transition={
                     prefersReducedMotion
                       ? { duration: 0.24 }
-                      : { duration: 0.88, ease: [0.16, 1, 0.3, 1] }
+                      : { duration: isMobile ? 0.72 : 0.88, ease: [0.16, 1, 0.3, 1] }
                   }
                   style={{
                     transformStyle: 'preserve-3d',
@@ -697,24 +713,24 @@ export function ProjectsSection({
                     </div>
 
                     {/* Center Editorial Content */}
-                    <div className="relative z-10 my-6 space-y-6 px-1 sm:px-3">
+                    <div className="relative z-10 my-5 space-y-5 px-0.5 sm:my-6 sm:space-y-6 sm:px-3">
                       <div className="space-y-2.5">
                         <h3
                           ref={detailHeadingRef}
                           tabIndex={-1}
-                          className="font-editorial text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.06] font-light tracking-[-0.02em] text-[var(--text-primary)] focus:outline-none"
+                          className="font-editorial text-[clamp(1.85rem,5.4vw,3.1rem)] leading-[1.06] font-light tracking-[-0.02em] text-[var(--text-primary)] focus:outline-none"
                         >
                           {drawnCard.title}
                         </h3>
                         {drawnCard.descriptor && (
-                          <p className="max-w-[54ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                          <p className="max-w-[54ch] text-base leading-relaxed text-[var(--text-secondary)]">
                             {drawnCard.descriptor}
                           </p>
                         )}
                       </div>
 
-                      {/* Problem / Solution / Impact Rows (conditionally rendered) */}
-                      <dl className="divide-y divide-[var(--hairline-subtle)] border-t border-b border-[var(--hairline-subtle)] text-[14px] sm:text-[15px]">
+                      {/* Problem / Solution / Impact Rows (min 16px body text) */}
+                      <dl className="divide-y divide-[var(--hairline-subtle)] border-t border-b border-[var(--hairline-subtle)] text-base">
                         {drawnCard.problem && (
                           <div className="grid grid-cols-1 gap-1.5 py-3.5 sm:grid-cols-12 sm:gap-4">
                             <dt className="font-mono-tech text-[11px] font-medium text-[var(--accent)] sm:col-span-3 sm:pt-0.5">
@@ -785,13 +801,13 @@ export function ProjectsSection({
                       )}
                     </div>
 
-                    {/* Bottom Controls + Rotated Bottom-Right Playing-Card Pip */}
+                    {/* Bottom Controls (48px min touch targets) + Rotated Bottom-Right Pip */}
                     <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 pt-2">
                       <div className="flex flex-wrap items-center gap-3">
                         <button
                           type="button"
                           onClick={drawNextCard}
-                          className="sheen-surface inline-flex min-h-[44px] items-center gap-2 border border-[var(--hairline-strong)] bg-[var(--btn-primary-bg)] px-5 py-2 text-xs font-medium tracking-[0.02em] text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-bg-hover)] whitespace-nowrap shrink-0"
+                          className="sheen-surface inline-flex min-h-[48px] items-center gap-2 border border-[var(--hairline-strong)] bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-medium tracking-[0.02em] text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-bg-hover)] whitespace-nowrap shrink-0 sm:text-xs"
                         >
                           <span>Draw next</span>
                         </button>
@@ -799,7 +815,7 @@ export function ProjectsSection({
                         <button
                           type="button"
                           onClick={returnToDeck}
-                          className="sheen-surface inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--hairline)] bg-[var(--bg-surface-muted)] px-4 py-2 text-xs text-[var(--text-primary)] transition-colors hover:text-[var(--accent-strong)] whitespace-nowrap shrink-0"
+                          className="sheen-surface inline-flex min-h-[48px] items-center gap-1.5 border border-[var(--hairline)] bg-[var(--bg-surface-muted)] px-4 py-2.5 text-sm text-[var(--text-primary)] transition-colors hover:text-[var(--accent-strong)] whitespace-nowrap shrink-0 sm:text-xs"
                         >
                           <RotateCcw className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                           <span>Back to deck</span>

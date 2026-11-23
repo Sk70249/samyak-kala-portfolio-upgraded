@@ -18,9 +18,12 @@ import {
   type CertificateShelf,
 } from '../data/certificates';
 import { RecognitionCabinet } from './RecognitionCabinet';
+import { lockBodyScroll } from '../utils/scrollLock';
 
 interface CertificatesSectionProps {
   isTouchDevice: boolean;
+  isMobile: boolean;
+  isTabVisible: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -88,21 +91,23 @@ function CertificateLightbox({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [zoomScale, setZoomScale] = useState(1);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
 
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const pinchStartDistRef = useRef<number | null>(null);
   const pinchStartScaleRef = useRef<number>(1);
+  const lastTapRef = useRef<number>(0);
 
   useEffect(() => {
     setImageLoaded(false);
     setImageError(false);
     setZoomScale(1);
+    setDragOffsetY(0);
   }, [cert.id]);
 
-  // Opening choreography: book lifts & rotates to face viewer (~0.9s expo.out), or crisp fade for reduced motion
+  // Opening choreography + iOS-safe body scroll lock restoring exact scroll position on close
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseLock = lockBodyScroll();
     closeBtnRef.current?.focus();
 
     if (cardRef.current) {
@@ -117,9 +122,9 @@ function CertificateLightbox({
           cardRef.current,
           {
             opacity: 0,
-            y: 36,
-            scale: 0.92,
-            rotateY: -18,
+            y: 28,
+            scale: 0.94,
+            rotateY: -14,
             transformPerspective: 1200,
           },
           {
@@ -127,7 +132,7 @@ function CertificateLightbox({
             y: 0,
             scale: 1,
             rotateY: 0,
-            duration: 0.88,
+            duration: 0.78,
             ease: 'expo.out',
           }
         );
@@ -135,7 +140,7 @@ function CertificateLightbox({
     }
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseLock();
     };
   }, [prefersReducedMotion]);
 
@@ -205,11 +210,14 @@ function CertificateLightbox({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goNext, goPrev, handleAnimatedClose]);
 
+  const accent = getIssuerAccent(cert.issuer);
+  const hasImage = Boolean(cert.image) && !imageError;
+
   const toggleZoom = () => {
-    setZoomScale((prev) => (prev > 1.05 ? 1 : 1.75));
+    setZoomScale((prev) => (prev > 1.05 ? 1 : 1.85));
   };
 
-  // Touch swipe between certificates + pinch-to-zoom
+  // Touch swipe left/right between certificates, swipe down to close, pinch-to-zoom, and double-tap zoom
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches.length === 2) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -217,10 +225,12 @@ function CertificateLightbox({
       pinchStartDistRef.current = Math.hypot(dx, dy);
       pinchStartScaleRef.current = zoomScale;
       touchStartRef.current = null;
+      setDragOffsetY(0);
     } else if (e.touches.length === 1) {
       touchStartRef.current = {
         x: e.touches[0].clientX,
         y: e.touches[0].clientY,
+        time: Date.now(),
       };
     }
   };
@@ -232,9 +242,19 @@ function CertificateLightbox({
       const dist = Math.hypot(dx, dy);
       const nextScale = Math.max(
         1,
-        Math.min(2.5, pinchStartScaleRef.current * (dist / pinchStartDistRef.current))
+        Math.min(2.6, pinchStartScaleRef.current * (dist / pinchStartDistRef.current))
       );
       setZoomScale(nextScale);
+      return;
+    }
+
+    // Track downward pull-to-dismiss when not zoomed
+    if (e.touches.length === 1 && touchStartRef.current && zoomScale <= 1.05) {
+      const dx = e.touches[0].clientX - touchStartRef.current.x;
+      const dy = e.touches[0].clientY - touchStartRef.current.y;
+      if (dy > 14 && dy > Math.abs(dx) * 1.3) {
+        setDragOffsetY(Math.min(180, dy * 0.65));
+      }
     }
   };
 
@@ -243,21 +263,49 @@ function CertificateLightbox({
       pinchStartDistRef.current = null;
       return;
     }
-    if (!touchStartRef.current || zoomScale > 1.05 || e.changedTouches.length !== 1) {
+    if (!touchStartRef.current || e.changedTouches.length !== 1) {
+      setDragOffsetY(0);
       return;
     }
+
     const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
     const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    const elapsed = Date.now() - touchStartRef.current.time;
     touchStartRef.current = null;
 
-    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    // Swipe down to close when unzoomed
+    if (zoomScale <= 1.05 && dy > 78 && dy > Math.abs(dx) * 1.35) {
+      setDragOffsetY(0);
+      handleAnimatedClose();
+      return;
+    }
+    setDragOffsetY(0);
+
+    // Horizontal swipe to browse previous/next
+    if (zoomScale <= 1.05 && Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       if (dx > 0) goPrev();
       else goNext();
+      return;
+    }
+
+    // Double-tap on image stage to zoom in/out
+    const target = e.target as HTMLElement | null;
+    if (
+      hasImage &&
+      target?.closest('[data-lightbox-image-stage="true"]') &&
+      Math.abs(dx) < 12 &&
+      Math.abs(dy) < 12 &&
+      elapsed < 260
+    ) {
+      const now = Date.now();
+      if (now - lastTapRef.current < 300) {
+        lastTapRef.current = 0;
+        toggleZoom();
+      } else {
+        lastTapRef.current = now;
+      }
     }
   };
-
-  const accent = getIssuerAccent(cert.issuer);
-  const hasImage = Boolean(cert.image) && !imageError;
 
   return (
     <div
@@ -266,7 +314,7 @@ function CertificateLightbox({
       aria-modal="true"
       aria-labelledby="certificate-lightbox-title"
       onClick={handleAnimatedClose}
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-0 backdrop-blur-sm sm:p-6 md:p-10 dark:bg-[#07090C]/90"
+      className="fixed inset-0 z-[95] flex h-[100dvh] items-center justify-center bg-black/78 p-0 backdrop-blur-sm sm:p-6 md:p-10 dark:bg-[#07090C]/92"
     >
       <div
         ref={cardRef}
@@ -274,33 +322,41 @@ function CertificateLightbox({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="luxury-panel relative flex h-full w-full max-w-6xl flex-col overflow-hidden border-0 sm:h-auto sm:max-h-[90vh] sm:border sm:border-[var(--hairline-strong)]"
+        style={{
+          transform: dragOffsetY > 0 ? `translate3d(0, ${dragOffsetY}px, 0)` : undefined,
+          transition: dragOffsetY === 0 ? 'transform 220ms ease-out' : 'none',
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          paddingLeft: 'env(safe-area-inset-left, 0px)',
+          paddingRight: 'env(safe-area-inset-right, 0px)',
+        }}
+        className="luxury-panel relative flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden border-0 sm:h-auto sm:max-h-[90dvh] sm:border sm:border-[var(--hairline-strong)]"
       >
-        {/* Top Bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--hairline-subtle)] px-5 py-4 sm:px-7">
-          <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+        {/* Top Bar with Safe-Area-Aware 48px Close & 44px Controls */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--hairline-subtle)] px-4 py-3 sm:px-7 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs text-[var(--text-secondary)]">
             <span
               aria-hidden="true"
-              className="h-2 w-2 rounded-full"
+              className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: accent }}
             />
-            <span>{formatShelfLabel(cert.shelf)}</span>
+            <span className="truncate">{formatShelfLabel(cert.shelf)}</span>
             <span aria-hidden="true" className="text-[var(--accent)]">
               ·
             </span>
-            <span className="font-mono-tech">
+            <span className="font-mono-tech shrink-0">
               {String(activeIndex + 1).padStart(2, '0')} /{' '}
               {String(certificates.length).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {hasImage && (
               <button
                 type="button"
                 onClick={toggleZoom}
                 aria-label={zoomScale > 1.05 ? 'Zoom out certificate' : 'Zoom in certificate'}
-                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                className="inline-flex h-11 w-11 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
               >
                 {zoomScale > 1.05 ? (
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
@@ -314,7 +370,7 @@ function CertificateLightbox({
               type="button"
               onClick={goPrev}
               aria-label="Previous certificate"
-              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+              className="inline-flex h-11 w-11 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -323,7 +379,7 @@ function CertificateLightbox({
               type="button"
               onClick={goNext}
               aria-label="Next certificate"
-              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+              className="inline-flex h-11 w-11 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -333,17 +389,20 @@ function CertificateLightbox({
               type="button"
               onClick={handleAnimatedClose}
               aria-label="Close certificate lightbox"
-              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+              className="inline-flex h-12 w-12 items-center justify-center border border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Main Body: Large Certificate Stage + Details Panel */}
-        <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
+        {/* Main Body: Large Certificate Stage + Details Panel (side-by-side on desktop & landscape phones) */}
+        <div className="lightbox-body-grid grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
           {/* Certificate Visual Stage (8 cols) */}
-          <div className="relative flex min-h-[300px] items-center justify-center overflow-auto border-b border-[var(--hairline-subtle)] bg-[var(--bg-stage)] p-5 sm:min-h-[420px] sm:p-8 lg:col-span-8 lg:border-r lg:border-b-0">
+          <div
+            data-lightbox-image-stage="true"
+            className="lightbox-stage-col relative flex min-h-[260px] items-center justify-center overflow-auto border-b border-[var(--hairline-subtle)] bg-[var(--bg-stage)] p-4 sm:min-h-[400px] sm:p-8 lg:col-span-8 lg:border-r lg:border-b-0"
+          >
             {hasImage ? (
               <div
                 onClick={toggleZoom}
@@ -360,7 +419,7 @@ function CertificateLightbox({
                     ? 'Reset certificate zoom'
                     : 'Zoom into certificate image'
                 }
-                className={`relative flex max-h-[62vh] w-full items-center justify-center overflow-hidden ${
+                className={`relative flex max-h-[58dvh] w-full items-center justify-center overflow-hidden ${
                   zoomScale > 1.05 ? 'cursor-zoom-out' : 'cursor-zoom-in'
                 }`}
               >
@@ -368,13 +427,16 @@ function CertificateLightbox({
                 {!imageLoaded && (
                   <div
                     aria-hidden="true"
-                    className="h-[340px] w-full max-w-[600px] border border-[var(--hairline-subtle)] bg-[var(--bg-surface-muted)]"
+                    className="h-[260px] w-full max-w-[600px] border border-[var(--hairline-subtle)] bg-[var(--bg-surface-muted)] sm:h-[340px]"
                   />
                 )}
                 <img
                   src={cert.image}
                   alt={`${cert.title} certificate issued by ${cert.issuer} to Samyak Kala`}
+                  width={1200}
+                  height={800}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onLoad={() => setImageLoaded(true)}
                   onError={() => setImageError(true)}
@@ -384,7 +446,7 @@ function CertificateLightbox({
                       ? 'none'
                       : 'transform 380ms cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
-                  className={`max-h-[60vh] w-full object-contain will-change-transform ${
+                  className={`max-h-[56dvh] w-full object-contain will-change-transform ${
                     imageLoaded ? 'opacity-100' : 'absolute opacity-0'
                   }`}
                 />
@@ -473,7 +535,7 @@ function CertificateLightbox({
           </div>
 
           {/* Details Column (4 cols) */}
-          <div className="flex flex-col justify-between gap-8 p-6 sm:p-8 lg:col-span-4">
+          <div className="lightbox-details-col flex flex-col justify-between gap-6 p-5 sm:gap-8 sm:p-8 lg:col-span-4">
             <div className="space-y-6">
               <div className="space-y-2.5">
                 <p className="text-xs font-medium tracking-[0.06em] text-[var(--accent)] [font-variant:small-caps]">
@@ -530,8 +592,12 @@ function CertificateLightbox({
             </div>
 
             <div className="flex items-center justify-between border-t border-[var(--hairline-subtle)] pt-4 text-[11px] text-[var(--text-muted)]">
-              <span>{hasImage ? 'Click or pinch image to zoom' : 'Use arrows to browse archive'}</span>
-              <span className="font-mono-tech">ESC</span>
+              <span>
+                {hasImage
+                  ? 'Double-tap or pinch to zoom · Swipe down to close'
+                  : 'Swipe left/right to browse · Swipe down to close'}
+              </span>
+              <span className="font-mono-tech hidden sm:inline">ESC</span>
             </div>
           </div>
         </div>
@@ -542,6 +608,8 @@ function CertificateLightbox({
 
 export function CertificatesSection({
   isTouchDevice,
+  isMobile,
+  isTabVisible,
   prefersReducedMotion,
 }: CertificatesSectionProps) {
   const [titleHovered, setTitleHovered] = useState(false);
@@ -550,6 +618,9 @@ export function CertificatesSection({
   );
   const [focusedGlobalIndex, setFocusedGlobalIndex] = useState<number>(0);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [dismissedSwipeHints, setDismissedSwipeHints] = useState<
+    Record<string, boolean>
+  >({});
 
   const bookRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const shelfSpotlightRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -654,9 +725,9 @@ export function CertificatesSection({
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="relative border-t border-[var(--hairline-subtle)] py-24 md:py-32"
+      className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-16">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
         {/* Section Title Area with quiet hover count reveal */}
         <div
           onMouseEnter={() => setTitleHovered(true)}
@@ -788,27 +859,59 @@ export function CertificatesSection({
                         />
                       )}
 
-                      {/* Subtle recessed architectural back-wall rule */}
+                      {/* Subtle recessed architectural back-wall rule + mobile swipe hint */}
                       <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-6 top-4 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-8"
+                        className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-8"
                       >
                         <span className="font-mono-tech">
                           Archive {shelfMeta.index}
                         </span>
-                        <span className="font-mono-tech">
+                        {!dismissedSwipeHints[group.shelf] ? (
+                          <span className="font-mono-tech text-[var(--accent-strong)] md:hidden">
+                            Swipe →
+                          </span>
+                        ) : null}
+                        <span className="font-mono-tech hidden md:inline">
                           {group.shelf}
                         </span>
                       </div>
 
-                      {/* Standing Book Spines Row */}
+                      {/* Mobile edge fade masks indicating horizontal shelf scroll */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-0 left-0 top-10 z-20 w-5 bg-gradient-to-r from-[var(--bg-stage)]/80 to-transparent md:hidden"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-0 right-0 top-10 z-20 w-7 bg-gradient-to-l from-[var(--bg-stage)]/90 to-transparent md:hidden"
+                      />
+
+                      {/* Standing Book Spines Row (horizontal scroll-snap on mobile, ~20% smaller spines) */}
                       <div
                         role="list"
                         aria-label={`${group.shelf} certificates shelf`}
-                        className="relative z-10 flex items-end gap-3 overflow-x-auto px-1 pt-6 pb-0 [perspective:1100px] snap-x snap-mandatory sm:gap-4 sm:px-2 md:overflow-visible"
+                        onScroll={() => {
+                          if (!dismissedSwipeHints[group.shelf]) {
+                            setDismissedSwipeHints((prev) => ({
+                              ...prev,
+                              [group.shelf]: true,
+                            }));
+                          }
+                        }}
+                        onTouchStart={() => {
+                          if (!dismissedSwipeHints[group.shelf]) {
+                            setDismissedSwipeHints((prev) => ({
+                              ...prev,
+                              [group.shelf]: true,
+                            }));
+                          }
+                        }}
+                        className="shelf-scroll-row relative z-10 flex items-end gap-2.5 overflow-x-auto px-1 pt-6 pb-0 [perspective:1100px] snap-x snap-mandatory sm:gap-4 sm:px-2 md:overflow-visible"
                       >
                         {group.items.map(({ cert, globalIndex }, itemIdx) => {
                           const dims = getSpineStyle(itemIdx + shelfIdx * 2);
+                          const mobileHeight = Math.round(dims.height * 0.8);
+                          const mobileWidth = Math.max(54, Math.round(dims.width * 0.82));
                           const accent = getIssuerAccent(cert.issuer);
                           const isActiveBook =
                             hoveredGlobalIndex === globalIndex;
@@ -825,6 +928,7 @@ export function CertificatesSection({
                           let neighborShiftX = 0;
                           if (
                             !prefersReducedMotion &&
+                            !isTouchDevice &&
                             hoveredGlobalIndex !== null
                           ) {
                             if (hoveredGlobalIndex === prevGlobal) {
@@ -834,13 +938,23 @@ export function CertificatesSection({
                             }
                           }
 
-                          const transformStyle = prefersReducedMotion
-                            ? undefined
-                            : isActiveBook
-                              ? 'translate3d(0px, -10px, 28px) rotateY(-10deg) rotateX(1.5deg)'
-                              : neighborShiftX !== 0
-                                ? `translate3d(${neighborShiftX}px, 0px, 0px)`
-                                : 'translate3d(0px, 0px, 0px)';
+                          const transformStyle =
+                            prefersReducedMotion || isTouchDevice
+                              ? undefined
+                              : isActiveBook
+                                ? 'translate3d(0px, -10px, 28px) rotateY(-10deg) rotateX(1.5deg)'
+                                : neighborShiftX !== 0
+                                  ? `translate3d(${neighborShiftX}px, 0px, 0px)`
+                                  : 'translate3d(0px, 0px, 0px)';
+
+                          const spineCssVars = {
+                            '--spine-h-mobile': `${mobileHeight}px`,
+                            '--spine-w-mobile': `${mobileWidth}px`,
+                            '--spine-h-desktop': `${dims.height}px`,
+                            '--spine-w-desktop': `${dims.width}px`,
+                            transform: transformStyle,
+                            transformStyle: 'preserve-3d',
+                          } as React.CSSProperties;
 
                           return (
                             <div
@@ -865,23 +979,20 @@ export function CertificatesSection({
                                 onMouseLeave={() => setHoveredGlobalIndex(null)}
                                 onFocus={() => {
                                   setFocusedGlobalIndex(globalIndex);
-                                  setHoveredGlobalIndex(globalIndex);
+                                  if (!isTouchDevice) {
+                                    setHoveredGlobalIndex(globalIndex);
+                                  }
                                 }}
                                 onBlur={() => setHoveredGlobalIndex(null)}
                                 onKeyDown={(e) =>
                                   handleBookKeyDown(e, shelfIdx, itemIdx)
                                 }
                                 onClick={() => setOpenIndex(globalIndex)}
-                                style={{
-                                  height: `${dims.height}px`,
-                                  width: `${dims.width}px`,
-                                  transform: transformStyle,
-                                  transformStyle: 'preserve-3d',
-                                }}
-                                className="book-spine sheen-surface group relative flex flex-col items-center justify-between border border-b-0 px-2 py-3.5 text-left transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform focus-visible:z-20 hover:z-20"
+                                style={spineCssVars}
+                                className="book-spine sheen-surface group relative flex flex-col items-center justify-between border border-b-0 px-1.5 py-3 text-left transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform focus-visible:z-20 hover:z-20 md:px-2 md:py-3.5"
                               >
                                 {/* Top Bookbinding Headband + Catalog Number + Embossed Foil Rule */}
-                                <span className="flex w-full flex-col items-center gap-2 shrink-0">
+                                <span className="flex w-full flex-col items-center gap-1.5 shrink-0 md:gap-2">
                                   <span
                                     aria-hidden="true"
                                     className="h-[4px] w-full"
@@ -892,30 +1003,30 @@ export function CertificatesSection({
                                   </span>
                                   <span
                                     aria-hidden="true"
-                                    className="h-[1px] w-7 bg-[var(--hairline-strong)]"
+                                    className="h-[1px] w-6 bg-[var(--hairline-strong)] md:w-7"
                                   />
                                 </span>
 
                                 {/* High-Contrast Vertical Serif Title on Spine */}
                                 <span
-                                  className="font-editorial my-auto line-clamp-2 overflow-hidden px-0.5 text-[17px] leading-[1.15] font-semibold tracking-[0.012em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-strong)]"
+                                  className="font-editorial my-auto line-clamp-2 overflow-hidden px-0.5 text-[15px] leading-[1.15] font-semibold tracking-[0.012em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-strong)] md:text-[17px]"
                                   style={{
                                     writingMode: 'vertical-rl',
                                     transform: 'rotate(180deg)',
-                                    maxHeight: `${dims.height - 108}px`,
+                                    maxHeight: `${(isMobile ? mobileHeight : dims.height) - 96}px`,
                                   }}
                                 >
                                   {cert.title}
                                 </span>
 
                                 {/* Bottom Embossed Rule + Issuer in Small Caps */}
-                                <span className="flex w-full flex-col items-center gap-2 shrink-0">
+                                <span className="flex w-full flex-col items-center gap-1.5 shrink-0 md:gap-2">
                                   <span
                                     aria-hidden="true"
-                                    className="h-[1.5px] w-5"
+                                    className="h-[1.5px] w-4 md:w-5"
                                     style={{ backgroundColor: accent }}
                                   />
-                                  <span className="max-w-full truncate text-[10px] font-semibold tracking-[0.09em] text-[var(--text-secondary)] [font-variant:small-caps]">
+                                  <span className="max-w-full truncate text-[9.5px] font-semibold tracking-[0.09em] text-[var(--text-secondary)] [font-variant:small-caps] md:text-[10px]">
                                     {cert.issuer === 'Guinness World Records'
                                       ? 'GWR'
                                       : cert.issuer}
@@ -990,6 +1101,8 @@ export function CertificatesSection({
           cabinetRowIndex={bookShelfGroups.length}
           focusedGlobalIndex={focusedGlobalIndex}
           isTouchDevice={isTouchDevice}
+          isMobile={isMobile}
+          isTabVisible={isTabVisible}
           prefersReducedMotion={prefersReducedMotion}
           registerItemRef={registerItemRef}
           onFocusItem={setFocusedGlobalIndex}

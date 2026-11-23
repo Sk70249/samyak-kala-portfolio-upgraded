@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface WritingSectionProps {
   isTouchDevice: boolean;
+  isMobile: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -32,6 +33,7 @@ function getPublicationHint(url: string): string {
 
 export function WritingSection({
   isTouchDevice,
+  isMobile,
   prefersReducedMotion,
 }: WritingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -56,11 +58,11 @@ export function WritingSection({
       if (items && items.length > 0) {
         gsap.fromTo(
           items,
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: isMobile ? 11 : 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.72,
+            duration: 0.7,
             stagger: 0.08,
             ease: 'power3.out',
             scrollTrigger: {
@@ -74,7 +76,7 @@ export function WritingSection({
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [isMobile, prefersReducedMotion]);
 
   useEffect(() => {
     if (!enableFloatingPreview) return;
@@ -133,13 +135,13 @@ export function WritingSection({
       id="writing"
       ref={sectionRef}
       aria-labelledby="writing-heading"
-      className="relative border-t border-[var(--hairline-subtle)] py-24 md:py-32"
+      className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
       <div
         ref={contentRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoveredPost(null)}
-        className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-16"
+        className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16"
       >
         {/* Section Header */}
         <div className="grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
@@ -178,9 +180,9 @@ export function WritingSection({
                   rel="noopener noreferrer"
                   onMouseEnter={(e) => handleEnterPost(e, post, number)}
                   onFocus={() => setHoveredPost(null)}
-                  className="writing-reveal sheen-surface group block min-h-[72px] py-7 transition-colors hover:bg-[var(--bg-surface-muted)] md:py-9"
+                  className="writing-reveal sheen-surface group block min-h-[56px] py-5 transition-colors hover:bg-[var(--bg-surface-muted)] sm:py-7 md:py-9"
                 >
-                  <div className="grid grid-cols-1 gap-4 px-2 lg:grid-cols-12 lg:items-baseline lg:gap-12">
+                  <div className="grid grid-cols-1 gap-3.5 px-1 sm:gap-4 sm:px-2 lg:grid-cols-12 lg:items-baseline lg:gap-12">
                     {/* Index + Publication */}
                     <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)] lg:col-span-3">
                       <span className="font-mono-tech text-xs text-[var(--text-secondary)] transition-colors duration-300 group-hover:text-[var(--accent-strong)]">
@@ -192,16 +194,16 @@ export function WritingSection({
                       <span>{getPublicationHint(post.url)}</span>
                     </div>
 
-                    {/* Title + Optional Excerpt */}
+                    {/* Title + Optional Excerpt (clamped to 2 lines) */}
                     <div className="space-y-2 lg:col-span-6">
-                      <h3 className="font-editorial text-[clamp(1.75rem,3vw,2.65rem)] leading-[1.08] font-light tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-strong)]">
+                      <h3 className="font-editorial text-[clamp(1.6rem,5.2vw,2.65rem)] leading-[1.1] font-light tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-strong)]">
                         <span className="writing-title-underline">
                           {post.title}
                         </span>
                       </h3>
 
                       {post.excerpt && (
-                        <p className="max-w-[54ch] text-[15px] leading-[1.6] text-[var(--text-secondary)]">
+                        <p className="line-clamp-2 max-w-[54ch] text-base leading-[1.6] text-[var(--text-secondary)]">
                           {post.excerpt}
                         </p>
                       )}

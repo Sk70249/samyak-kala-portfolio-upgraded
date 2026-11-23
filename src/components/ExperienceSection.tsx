@@ -11,6 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface ExperienceSectionProps {
   isDesktop: boolean;
+  isPortrait: boolean;
+  isTouchDevice: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -18,10 +20,12 @@ function RolePanelContent({
   item,
   shouldCount,
   prefersReducedMotion,
+  compact = false,
 }: {
   item: ExperienceItem;
   shouldCount: boolean;
   prefersReducedMotion: boolean;
+  compact?: boolean;
 }) {
   const numRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const animatedRef = useRef(false);
@@ -56,24 +60,36 @@ function RolePanelContent({
   }, [shouldCount, prefersReducedMotion, item.metrics]);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-16">
+    <div
+      className={
+        compact
+          ? 'grid w-full grid-cols-1 gap-7 md:gap-9 lg:grid-cols-12 lg:gap-12'
+          : 'mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-16'
+      }
+    >
       {/* Left 5 columns: Company, Role, Dates, Impact Metrics */}
-      <div className="flex flex-col justify-between gap-8 lg:col-span-5">
-        <div className="space-y-4">
+      <div className="flex flex-col justify-between gap-7 sm:gap-8 lg:col-span-5">
+        <div className="space-y-3.5 sm:space-y-4">
           <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[var(--accent)]">
-            <span className="font-mono-tech text-xs text-[var(--accent)]">{item.index}</span>
+            <span className="font-mono-tech text-xs text-[var(--accent)]">
+              {item.index}
+            </span>
             <span aria-hidden="true" className="text-[var(--accent)]/60">
               /
             </span>
-            <span className="font-medium text-[var(--text-primary)] tracking-[0.02em]">{item.company}</span>
+            <span className="font-medium text-[var(--text-primary)] tracking-[0.02em]">
+              {item.company}
+            </span>
           </div>
 
-          <h3 className="font-editorial text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1] font-light tracking-[-0.02em] text-[var(--text-primary)]">
+          <h3 className="font-editorial text-[clamp(2rem,6vw,4.25rem)] leading-[1.02] font-light tracking-[-0.02em] text-[var(--text-primary)]">
             {item.role}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-sm text-[var(--text-secondary)]">
-            <span className="font-mono-tech text-xs text-[var(--text-secondary)]">{item.period}</span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[var(--text-secondary)]">
+            <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
+              {item.period}
+            </span>
             <span aria-hidden="true" className="text-[var(--accent)]">
               ·
             </span>
@@ -82,10 +98,10 @@ function RolePanelContent({
         </div>
 
         {/* Quiet count-up metrics */}
-        <div className="grid grid-cols-3 gap-4 border-t border-[var(--hairline)] pt-6">
+        <div className="grid grid-cols-3 gap-3 border-t border-[var(--hairline)] pt-5 sm:gap-4 sm:pt-6">
           {item.metrics.map((metric, idx) => (
-            <div key={metric.label} className="space-y-1.5">
-              <div className="font-editorial tabular text-3xl font-light text-[var(--accent-strong)] md:text-4xl">
+            <div key={metric.label} className="space-y-1 sm:space-y-1.5">
+              <div className="font-editorial tabular text-2xl font-light text-[var(--accent-strong)] sm:text-3xl md:text-4xl">
                 <span
                   ref={(el) => {
                     numRefs.current[idx] = el;
@@ -104,18 +120,18 @@ function RolePanelContent({
         </div>
       </div>
 
-      {/* Right 7 columns: Exact Highlights */}
+      {/* Right 7 columns: Exact Highlights (min 16px body text) */}
       <div className="lg:col-span-7 lg:pl-6">
         <ul className="divide-y divide-[var(--hairline-subtle)] border-t border-b border-[var(--hairline-subtle)]">
           {item.highlights.map((bullet, idx) => (
             <li
               key={bullet}
-              className="grid grid-cols-[30px_1fr] items-baseline gap-4 py-4 md:py-5"
+              className="grid grid-cols-[28px_1fr] items-baseline gap-3.5 py-4 sm:grid-cols-[30px_1fr] sm:gap-4 md:py-5"
             >
               <span className="font-mono-tech text-[11px] text-[var(--accent)]">
                 0{idx + 1}
               </span>
-              <p className="max-w-[60ch] text-[15px] leading-[1.68] text-[var(--text-primary)] md:text-base">
+              <p className="max-w-[60ch] text-base leading-[1.66] text-[var(--text-primary)]">
                 {bullet}
               </p>
             </li>
@@ -128,11 +144,15 @@ function RolePanelContent({
 
 export function ExperienceSection({
   isDesktop,
+  isPortrait,
+  isTouchDevice,
   prefersReducedMotion,
 }: ExperienceSectionProps) {
   const pinWrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const verticalTimelineRef = useRef<HTMLDivElement>(null);
+  const verticalProgressRef = useRef<HTMLDivElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const mobileCardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -143,7 +163,9 @@ export function ExperienceSection({
     false,
   ]);
 
-  const useHorizontalPin = isDesktop && !prefersReducedMotion;
+  // No pinned horizontal sections below 1024px, in portrait, on touch devices, or with reduced motion
+  const useHorizontalPin =
+    isDesktop && !isPortrait && !isTouchDevice && !prefersReducedMotion;
 
   useEffect(() => {
     if (!useHorizontalPin) {
@@ -152,15 +174,33 @@ export function ExperienceSection({
         return;
       }
 
-      // Vertical scroll triggers on mobile/tablet
+      // Vertical scroll triggers + vertical progress hairline on mobile/tablet/touch
       const ctx = gsap.context(() => {
+        if (verticalTimelineRef.current && verticalProgressRef.current) {
+          gsap.fromTo(
+            verticalProgressRef.current,
+            { scaleY: 0.06 },
+            {
+              scaleY: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: verticalTimelineRef.current,
+                start: 'top 72%',
+                end: 'bottom 78%',
+                scrub: 0.35,
+              },
+            }
+          );
+        }
+
         mobileCardsRef.current.forEach((card, idx) => {
           if (!card) return;
           ScrollTrigger.create({
             trigger: card,
-            start: 'top 78%',
+            start: 'top 80%',
             once: true,
             onEnter: () => {
+              setActiveIndex(idx);
               setReachedPanels((prev) => {
                 if (prev[idx]) return prev;
                 const next = [...prev];
@@ -251,7 +291,7 @@ export function ExperienceSection({
       {useHorizontalPin ? (
         <div
           ref={pinWrapperRef}
-          className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-24 pb-12"
+          className="relative flex min-h-[100dvh] flex-col justify-between overflow-hidden pt-24 pb-12"
         >
           {/* Pinned Header + Role Tabs + Champagne Progress Hairline */}
           <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 lg:px-16">
@@ -261,7 +301,9 @@ export function ExperienceSection({
                   id="experience-heading"
                   className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
                 >
-                  <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">02</span>
+                  <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                    02
+                  </span>
                   Experience
                 </h2>
                 <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
@@ -275,13 +317,15 @@ export function ExperienceSection({
                     key={role.id}
                     type="button"
                     onClick={() => jumpToPanel(idx)}
-                    className={`text-xs transition-colors whitespace-nowrap shrink-0 ${
+                    className={`min-h-[44px] text-xs transition-colors whitespace-nowrap shrink-0 ${
                       activeIndex === idx
                         ? 'font-medium text-[var(--accent-strong)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    <span className="font-mono-tech mr-1.5 text-[11px]">{role.index}</span>
+                    <span className="font-mono-tech mr-1.5 text-[11px]">
+                      {role.index}
+                    </span>
                     {role.company}
                   </button>
                 ))}
@@ -289,7 +333,7 @@ export function ExperienceSection({
             </div>
 
             {/* Thin Champagne Progress Hairline */}
-            <div className="mt-5 h-[1px] w-full overflow-hidden bg-[var(--hairline-subtle)]">
+            <div className="mt-4 h-[1px] w-full overflow-hidden bg-[var(--hairline-subtle)]">
               <div
                 ref={progressBarRef}
                 style={{ transform: 'scaleX(0.04)' }}
@@ -326,45 +370,84 @@ export function ExperienceSection({
           </div>
         </div>
       ) : (
-        /* Stacked Editorial View on Mobile, Tablet & Reduced Motion */
-        <div className="py-24 md:py-28">
-          <div className="mx-auto mb-14 max-w-[1440px] px-6 md:px-12 lg:px-16">
-            <h2
-              id="experience-heading"
-              className="font-sans text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
-            >
-              <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">02</span>
-              Experience
-            </h2>
-          </div>
-
-          <div className="space-y-20">
-            {EXPERIENCE_ITEMS.map((item, idx) => (
-              <div
-                key={item.id}
-                ref={(el) => {
-                  mobileCardsRef.current[idx] = el;
-                }}
-                className={
-                  idx > 0
-                    ? 'border-t border-[var(--hairline-subtle)] pt-16'
-                    : ''
-                }
+        /* Vertical Timeline with Left Progress Hairline on Mobile, Tablet, Touch & Reduced Motion */
+        <div className="landscape-compact-section py-18 sm:py-24 md:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
+            <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4 sm:mb-14">
+              <h2
+                id="experience-heading"
+                className="font-sans text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
               >
-                <RolePanelContent
-                  item={item}
-                  shouldCount={reachedPanels[idx]}
-                  prefersReducedMotion={prefersReducedMotion}
-                />
+                <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                  02
+                </span>
+                Experience
+              </h2>
+              <span className="font-mono-tech text-xs text-[var(--text-muted)]">
+                5+ years enterprise Salesforce engineering
+              </span>
+            </div>
+
+            <div
+              ref={verticalTimelineRef}
+              className="relative pl-6 sm:pl-9 md:pl-11"
+            >
+              {/* Static Base Vertical Rail */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-[5px] top-3 w-px bg-[var(--hairline-subtle)] sm:left-[7px]"
+              />
+              {/* Scroll-Scrubbed Champagne Progress Hairline */}
+              <div
+                ref={verticalProgressRef}
+                aria-hidden="true"
+                style={{
+                  transform: prefersReducedMotion ? 'scaleY(1)' : 'scaleY(0.06)',
+                }}
+                className="pointer-events-none absolute bottom-3 left-[5px] top-3 w-px origin-top bg-gradient-to-b from-[var(--accent)] via-[var(--accent-strong)] to-[var(--accent)] will-change-transform sm:left-[7px]"
+              />
+
+              <div className="space-y-8 sm:space-y-12">
+                {EXPERIENCE_ITEMS.map((item, idx) => {
+                  const isReached = reachedPanels[idx];
+                  return (
+                    <div
+                      key={item.id}
+                      ref={(el) => {
+                        mobileCardsRef.current[idx] = el;
+                      }}
+                      className="relative"
+                    >
+                      {/* Timeline Node Marker */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-6 top-7 h-[11px] w-[11px] rounded-full border transition-colors duration-300 sm:-left-9 sm:top-8 sm:h-[15px] sm:w-[15px] md:-left-11 ${
+                          isReached
+                            ? 'border-[var(--accent-strong)] bg-[var(--accent)]'
+                            : 'border-[var(--hairline-strong)] bg-[var(--bg-canvas)]'
+                        }`}
+                      />
+
+                      <div className="luxury-panel border border-[var(--hairline)] p-5 sm:p-8">
+                        <RolePanelContent
+                          item={item}
+                          shouldCount={isReached}
+                          prefersReducedMotion={prefersReducedMotion}
+                          compact
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       )}
 
       {/* Education Block */}
-      <div className="luxury-panel border-t border-[var(--hairline)] py-16 md:py-20">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-6 md:px-12 lg:grid-cols-12 lg:items-baseline lg:gap-12 lg:px-16">
+      <div className="luxury-panel border-t border-[var(--hairline)] py-14 sm:py-16 md:py-20">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-5 px-5 sm:gap-6 sm:px-6 md:px-12 lg:grid-cols-12 lg:items-baseline lg:gap-12 lg:px-16">
           <div className="lg:col-span-3">
             <h3 className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]">
               Education
@@ -375,7 +458,7 @@ export function ExperienceSection({
               <p className="font-editorial text-2xl font-light text-[var(--text-primary)] md:text-3xl">
                 {EDUCATION.degree}
               </p>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-base text-[var(--text-secondary)] sm:text-sm">
                 {EDUCATION.institution}, {EDUCATION.location}
               </p>
             </div>
