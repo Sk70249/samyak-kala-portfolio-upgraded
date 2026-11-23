@@ -794,6 +794,37 @@
   }
 }
 
+/* Brushed Champagne-Gold Metallic Editorial Heading (Recognition Cabinet) */
+.recognition-gold-text {
+  color: var(--accent-strong);
+  background: linear-gradient(
+    112deg,
+    #523B16 0%,
+    #8C6A2E 34%,
+    #B08B49 52%,
+    #7B5B25 76%,
+    #523B16 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .recognition-gold-text {
+  color: var(--accent-strong);
+  background: linear-gradient(
+    112deg,
+    #FBF3E0 0%,
+    #ECD7A8 28%,
+    #C9A96A 56%,
+    #F2E2BE 82%,
+    #D4B67B 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 /* Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,

@@ -283,15 +283,51 @@ export function RecognitionCabinet({
 
   return (
     <div ref={sectionBlockRef} className="mt-20 md:mt-24">
-      {/* Sub-heading in small caps with hairline rule */}
-      <div className="mb-8 flex items-center gap-5">
-        <h3 className="shrink-0 text-sm font-medium tracking-[0.14em] text-[var(--accent-strong)] [font-variant:small-caps]">
-          Recognition
-        </h3>
-        <span
-          aria-hidden="true"
-          className="h-px flex-1 bg-[var(--hairline)]"
-        />
+      {/* Museum-Grade Editorial Recognition Header with Champagne-Gold Accent */}
+      <div className="mb-9 space-y-4 sm:mb-10">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+              <span
+                aria-hidden="true"
+                className="text-[9px] leading-none text-[var(--accent-strong)]"
+              >
+                ◆
+              </span>
+              <span className="font-mono-tech font-medium tracking-[0.12em] text-[var(--accent-strong)] uppercase">
+                Cabinet 03
+              </span>
+              <span aria-hidden="true" className="text-[var(--accent)]">
+                ·
+              </span>
+              <span className="font-mono-tech">
+                {String(items.length).padStart(2, '0')} honors
+              </span>
+            </div>
+
+            <h3 className="font-editorial text-[clamp(2.35rem,4.2vw,3.4rem)] leading-[0.98] font-light tracking-[-0.022em]">
+              <span className="recognition-gold-text">Recognition</span>
+              <span className="italic text-[var(--accent-strong)]">.</span>
+            </h3>
+          </div>
+
+          <p className="max-w-[34ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-right">
+            Selected competitive &amp; global honors.
+          </p>
+        </div>
+
+        {/* Tapered Champagne-Gold Architectural Hairline */}
+        <div className="flex items-center gap-3" aria-hidden="true">
+          <span className="h-[1px] w-10 bg-[var(--accent-strong)]" />
+          <span className="h-1.5 w-1.5 rotate-45 border border-[var(--accent-strong)]/80 bg-[var(--accent)]/25" />
+          <span
+            className="h-px flex-1"
+            style={{
+              background:
+                'linear-gradient(90deg, var(--hairline-strong) 0%, var(--hairline) 48%, transparent 100%)',
+            }}
+          />
+        </div>
       </div>
 
       {/* Wide Museum Display Cabinet Panel */}
