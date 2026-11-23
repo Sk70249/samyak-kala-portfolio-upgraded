@@ -20,6 +20,11 @@ import { WritingSection } from './components/WritingSection';
 import { SkillsSection } from './components/SkillsSection';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactFooter } from './components/ContactFooter';
+import {
+  AmbientBackdropShift,
+  ChapterProgressHUD,
+  ChapterShell,
+} from './components/SectionTransitions';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -99,24 +104,32 @@ export default function App() {
     };
   }, [prefersReducedMotion, isTouchDevice]);
 
-  // Live ScrollTrigger refresh on preloader finish, resize, and orientation change without reload
+  // Live ScrollTrigger refresh on preloader finish, fonts/images load, resize, and orientation change
   useEffect(() => {
     if (!heroReady) return;
     let rafTimer: number | null = null;
+    let cancelled = false;
 
     const scheduleRefresh = () => {
+      if (cancelled) return;
       if (rafTimer !== null) window.clearTimeout(rafTimer);
       rafTimer = window.setTimeout(() => {
-        ScrollTrigger.refresh();
+        if (!cancelled) ScrollTrigger.refresh();
       }, 140);
     };
 
     scheduleRefresh();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(scheduleRefresh).catch(() => {});
+    }
+    window.addEventListener('load', scheduleRefresh);
     window.addEventListener('orientationchange', scheduleRefresh);
     window.addEventListener('resize', scheduleRefresh, { passive: true });
 
     return () => {
+      cancelled = true;
       if (rafTimer !== null) window.clearTimeout(rafTimer);
+      window.removeEventListener('load', scheduleRefresh);
       window.removeEventListener('orientationchange', scheduleRefresh);
       window.removeEventListener('resize', scheduleRefresh);
     };
@@ -208,65 +221,143 @@ export default function App() {
         onNavigate={handleNavigate}
       />
 
-      {/* Main Content */}
-      <main id="main-content">
-        <Hero
-          ready={heroReady}
-          theme={theme}
-          isDesktop={isDesktop}
-          isMobile={isMobile}
-          isTouchDevice={isTouchDevice}
-          isLowPowerDevice={isLowPowerDevice}
-          prefersReducedMotion={prefersReducedMotion}
-          onViewProjects={() => handleNavigate('projects')}
-        />
-
-        <AboutSection
-          isMobile={isMobile}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        <ExperienceSection
-          isDesktop={isDesktop}
-          isPortrait={isPortrait}
-          isTouchDevice={isTouchDevice}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        <ProjectsSection
-          isTouchDevice={isTouchDevice}
-          isMobile={isMobile}
-          isTabVisible={isTabVisible}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        <WritingSection
-          isTouchDevice={isTouchDevice}
-          isMobile={isMobile}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        <SkillsSection
-          isMobile={isMobile}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        <CertificatesSection
-          isTouchDevice={isTouchDevice}
-          isMobile={isMobile}
-          isTabVisible={isTabVisible}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-      </main>
-
-      {/* Contact & Editorial Footer */}
-      <ContactFooter
-        isTouchDevice={isTouchDevice}
-        isTabVisible={isTabVisible}
+      {/* D. Ambient Moving Champagne Radial Glow (6% opacity, glides per chapter) */}
+      <AmbientBackdropShift
+        activeSection={activeSection}
         prefersReducedMotion={prefersReducedMotion}
-        onBackToTop={() => handleNavigate('top')}
-        onNavigate={handleNavigate}
       />
+
+      {/* B. Transient Chapter Marker & Persistent Desktop Rail / Mobile 2px Top Bar */}
+      <ChapterProgressHUD
+        activeSection={activeSection}
+        isMobile={isMobile}
+        prefersReducedMotion={prefersReducedMotion}
+      />
+
+      {/* Main Content Chapters ("Turning Pages" unified transition system) */}
+      <main id="main-content" className="relative">
+        {/* Chapter 00: Hero -> About (E: Curtain wipe) */}
+        <ChapterShell chapterId="top" tone="a" zIndex={1} transition="none">
+          <Hero
+            ready={heroReady}
+            theme={theme}
+            isDesktop={isDesktop}
+            isMobile={isMobile}
+            isTouchDevice={isTouchDevice}
+            isLowPowerDevice={isLowPowerDevice}
+            prefersReducedMotion={prefersReducedMotion}
+            onViewProjects={() => handleNavigate('projects')}
+          />
+        </ChapterShell>
+
+        {/* Chapter 01: About (E: Curtain wipe in, A: Stacked overlap into Experience) */}
+        <ChapterShell
+          chapterId="about"
+          tone="b"
+          zIndex={2}
+          transition="curtain"
+          coveredByNextId="experience"
+        >
+          <AboutSection
+            isMobile={isMobile}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 02: Experience (A: Stacked overlap in & out; pinned stage preserved cleanly) */}
+        <ChapterShell
+          chapterId="experience"
+          tone="a"
+          zIndex={3}
+          transition="overlap"
+          coveredByNextId="projects"
+          containsPinnedStage
+        >
+          <ExperienceSection
+            isDesktop={isDesktop}
+            isPortrait={isPortrait}
+            isTouchDevice={isTouchDevice}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 03: Projects (A: Stacked overlap in & out) */}
+        <ChapterShell
+          chapterId="projects"
+          tone="b"
+          zIndex={4}
+          transition="overlap"
+          coveredByNextId="writing"
+        >
+          <ProjectsSection
+            isTouchDevice={isTouchDevice}
+            isMobile={isMobile}
+            isTabVisible={isTabVisible}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 04: Blogs / Writing (A: Stacked overlap in & out) */}
+        <ChapterShell
+          chapterId="writing"
+          tone="a"
+          zIndex={5}
+          transition="overlap"
+          coveredByNextId="skills"
+        >
+          <WritingSection
+            isTouchDevice={isTouchDevice}
+            isMobile={isMobile}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 05: Skills (A: Stacked overlap in; Skills -> Certificates uses E: Curtain wipe) */}
+        <ChapterShell
+          chapterId="skills"
+          tone="b"
+          zIndex={6}
+          transition="overlap"
+        >
+          <SkillsSection
+            isMobile={isMobile}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 06: Certificates (E: Curtain wipe in, A: Stacked overlap into Contact) */}
+        <ChapterShell
+          chapterId="certificates"
+          tone="a"
+          zIndex={7}
+          transition="curtain"
+          coveredByNextId="contact"
+        >
+          <CertificatesSection
+            isTouchDevice={isTouchDevice}
+            isMobile={isMobile}
+            isTabVisible={isTabVisible}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+        </ChapterShell>
+
+        {/* Chapter 07: Contact & Editorial Footer (A: Stacked overlap + softer 1.2s arrival) */}
+        <ChapterShell
+          chapterId="contact"
+          tone="b"
+          zIndex={8}
+          transition="overlap"
+          softArrival
+        >
+          <ContactFooter
+            isTouchDevice={isTouchDevice}
+            isTabVisible={isTabVisible}
+            prefersReducedMotion={prefersReducedMotion}
+            onBackToTop={() => handleNavigate('top')}
+            onNavigate={handleNavigate}
+          />
+        </ChapterShell>
+      </main>
     </div>
   );
 }

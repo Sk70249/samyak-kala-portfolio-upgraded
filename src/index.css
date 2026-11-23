@@ -8,6 +8,10 @@
 :root {
   --bg-canvas: #F5F2EC;
   --bg-canvas-deep: #EDE8DF;
+  --bg-tone-a: #F5F2EC;
+  --bg-tone-b: #EFECE5;
+  --chapter-glow-rgb: 140, 109, 56;
+  --chapter-glow-opacity: 0.055;
   --bg-surface: #FFFFFF;
   --bg-surface-muted: #EFECE5;
   --bg-surface-hover: #E7E2D8;
@@ -94,6 +98,10 @@
 .dark {
   --bg-canvas: #0A0C10;
   --bg-canvas-deep: #0A0C10;
+  --bg-tone-a: #0A0C10;
+  --bg-tone-b: #0E1218;
+  --chapter-glow-rgb: 215, 192, 142;
+  --chapter-glow-opacity: 0.06;
   --bg-surface: #12151B;
   --bg-surface-muted: #141820;
   --bg-surface-hover: #1E2430;
@@ -574,6 +582,94 @@
   }
 }
 
+/* ============================================================================
+   UNIFIED SECTION TRANSITION SYSTEM ("Turning Pages")
+   ============================================================================ */
+.chapter-shell {
+  position: relative;
+  background-color: var(--chapter-bg, var(--bg-canvas));
+  transition: background-color 480ms ease;
+}
+
+.chapter-shell[data-tone="a"] {
+  --chapter-bg: var(--bg-tone-a);
+}
+
+.chapter-shell[data-tone="b"] {
+  --chapter-bg: var(--bg-tone-b);
+}
+
+/* Stacked Overlap Incoming Card Edge: 16px mobile / 24px desktop + 1px champagne hairline + upward shadow */
+.chapter-shell[data-transition="overlap"] {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-top: 1px solid var(--hairline);
+  box-shadow: 0 -22px 54px -14px rgba(0, 0, 0, 0.42);
+}
+
+.dark .chapter-shell[data-transition="overlap"] {
+  box-shadow: 0 -26px 64px -12px rgba(0, 0, 0, 0.72);
+}
+
+@media (min-width: 1024px) {
+  .chapter-shell[data-transition="overlap"] {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+  }
+}
+
+.chapter-surface {
+  position: relative;
+  transform-origin: center top;
+}
+
+/* Outgoing dim veil (compositor-friendly opacity used on mobile & layered softly on desktop) */
+.chapter-dim-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  background-color: #06080b;
+  opacity: 0;
+}
+
+:root:not(.dark) .chapter-dim-veil {
+  background-color: #16181f;
+}
+
+/* Curtain Wipe Center-Slit Champagne Hairlines (Hero->About & Skills->Certificates) */
+.chapter-curtain-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent) 24%,
+    var(--accent-strong) 50%,
+    var(--accent) 76%,
+    transparent 100%
+  );
+}
+
+/* Disable overlap & curtain styling on landscape phones (max-height: 500px) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .chapter-shell[data-transition="overlap"] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: none;
+  }
+
+  .chapter-shell {
+    position: relative !important;
+    top: auto !important;
+  }
+}
+
 /* Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
@@ -594,5 +690,11 @@
 
   .film-grain {
     opacity: 0.018;
+  }
+
+  .chapter-shell[data-transition="overlap"] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: none;
   }
 }

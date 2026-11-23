@@ -433,6 +433,7 @@ export function ProjectsSection({
           <div className="lg:col-span-3">
             <h2
               id="projects-heading"
+              data-chapter-detail
               className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
             >
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
@@ -444,13 +445,25 @@ export function ProjectsSection({
 
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
             <div className="space-y-2.5">
-              <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
+              <p
+                data-chapter-heading
+                data-parallax-heading
+                className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
+              >
                 Projects<span className="italic text-[var(--accent-strong)]">.</span>
               </p>
-              <p className="text-sm text-[var(--text-secondary)]">Pick a card.</p>
+              <p
+                data-chapter-support
+                className="text-sm text-[var(--text-secondary)]"
+              >
+                Pick a card.
+              </p>
             </div>
 
-            <p className="font-mono-tech text-xs text-[var(--text-muted)]">
+            <p
+              data-chapter-detail
+              className="font-mono-tech text-xs text-[var(--text-muted)]"
+            >
               {PROJECTS.length} cards in deck
             </p>
           </div>
@@ -459,7 +472,10 @@ export function ProjectsSection({
         {/* Two-Zone Asymmetric Layout: Left Deck (5 cols) + Right Drawn Card Stage (7 cols) */}
         <div className="projects-deck-grid grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Zone: Felt-Like Spotlight Stage + Deck + Shuffle Button */}
-          <div className="projects-deck-col relative flex flex-col items-center justify-center rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-stage)] px-5 py-10 sm:px-6 sm:py-14 lg:col-span-5 lg:min-h-[540px]">
+          <div
+            data-chapter-content
+            className="projects-deck-col relative flex flex-col items-center justify-center rounded-[16px] border border-[var(--hairline)] bg-[var(--bg-stage)] px-5 py-10 sm:px-6 sm:py-14 lg:col-span-5 lg:min-h-[540px]"
+          >
             {/* Subtle radial studio spotlight glow */}
             <div
               aria-hidden="true"
@@ -596,7 +612,10 @@ export function ProjectsSection({
           </div>
 
           {/* Right Zone: Reserved Drawn Card Detail Stage (7 cols, zero layout shift) */}
-          <div className="projects-detail-col relative flex min-h-[450px] items-stretch sm:min-h-[470px] lg:col-span-7 lg:min-h-[540px] [perspective:1200px]">
+          <div
+            data-chapter-content
+            className="projects-detail-col relative flex min-h-[450px] items-stretch sm:min-h-[470px] lg:col-span-7 lg:min-h-[540px] [perspective:1200px]"
+          >
             <AnimatePresence mode="wait" initial={false}>
               {!drawnCard ? (
                 /* Empty Drawn-Card Outline State */

@@ -77,33 +77,39 @@ export function AboutSection({ isMobile, prefersReducedMotion }: AboutSectionPro
           <div className="lg:col-span-3">
             <h2
               id="about-heading"
+              data-chapter-detail
               className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
             >
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">01</span>
               About
             </h2>
-            <p className="mt-3 max-w-[26ch] text-base leading-relaxed text-[var(--text-secondary)] sm:mt-4 sm:text-sm">
+            <p
+              data-chapter-support
+              className="mt-3 max-w-[26ch] text-base leading-relaxed text-[var(--text-secondary)] sm:mt-4 sm:text-sm"
+            >
               Architecture, automation, and dependable enterprise delivery.
             </p>
           </div>
 
           {/* Right Editorial Feature (9 cols) */}
           <div className="lg:col-span-9">
-            <p
-              ref={textRef}
-              className="font-editorial max-w-[46ch] text-[clamp(1.25rem,2.7vw,2.58rem)] leading-[1.34] font-light tracking-[-0.01em] text-[var(--text-primary)]"
-            >
-              {words.map((word, idx) => (
-                <span
-                  key={`${word}-${idx}`}
-                  className="about-word inline-block will-change-[opacity]"
-                  style={{ opacity: prefersReducedMotion ? 1 : 0.44 }}
-                >
-                  {word}
-                  {idx < words.length - 1 ? '\u00A0' : ''}
-                </span>
-              ))}
-            </p>
+            <div data-parallax-heading>
+              <p
+                ref={textRef}
+                className="font-editorial max-w-[46ch] text-[clamp(1.25rem,2.7vw,2.58rem)] leading-[1.34] font-light tracking-[-0.01em] text-[var(--text-primary)]"
+              >
+                {words.map((word, idx) => (
+                  <span
+                    key={`${word}-${idx}`}
+                    className="about-word inline-block will-change-[opacity]"
+                    style={{ opacity: prefersReducedMotion ? 1 : 0.44 }}
+                  >
+                    {word}
+                    {idx < words.length - 1 ? '\u00A0' : ''}
+                  </span>
+                ))}
+              </p>
+            </div>
 
             {/* Three quiet stat blocks with crisp hairline rhythm */}
             <div
