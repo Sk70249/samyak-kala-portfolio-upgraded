@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import {
   BLOG_POSTS,
   MEDIUM_PROFILE_URL,
   type BlogPost,
 } from '../data/blogs';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface WritingSectionProps {
   isTouchDevice: boolean;
@@ -29,6 +33,7 @@ function getPublicationHint(url: string): string {
 
 export function WritingSection({
   isTouchDevice,
+  isMobile,
   prefersReducedMotion,
 }: WritingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -44,6 +49,34 @@ export function WritingSection({
   const pointerCurrentRef = useRef({ x: 0, y: 0 });
 
   const enableFloatingPreview = !isTouchDevice && !prefersReducedMotion;
+
+  useEffect(() => {
+    if (prefersReducedMotion || !contentRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const items = contentRef.current?.querySelectorAll('.writing-reveal');
+      if (items && items.length > 0) {
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: isMobile ? 11 : 18 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: contentRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [isMobile, prefersReducedMotion]);
 
   useEffect(() => {
     if (!enableFloatingPreview) return;
@@ -115,7 +148,6 @@ export function WritingSection({
           <div className="lg:col-span-3">
             <h2
               id="writing-heading"
-              data-chapter-detail
               className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
             >
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
@@ -126,17 +158,10 @@ export function WritingSection({
           </div>
 
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
-            <p
-              data-chapter-heading
-              data-parallax-heading
-              className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
-            >
+            <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
               Blogs<span className="italic text-[var(--accent-strong)]">.</span>
             </p>
-            <p
-              data-chapter-support
-              className="max-w-[38ch] text-sm leading-relaxed text-[var(--text-secondary)]"
-            >
+            <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--text-secondary)]">
               Notes on Salesforce, integrations and building things that last.
             </p>
           </div>
@@ -153,7 +178,6 @@ export function WritingSection({
                   href={post.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-chapter-content
                   onMouseEnter={(e) => handleEnterPost(e, post, number)}
                   onFocus={() => setHoveredPost(null)}
                   className="writing-reveal sheen-surface group block min-h-[56px] py-5 transition-colors hover:bg-[var(--bg-surface-muted)] sm:py-7 md:py-9"
@@ -238,10 +262,7 @@ export function WritingSection({
         )}
 
         {/* Footer CTA Link to Medium */}
-        <div
-          data-chapter-detail
-          className="mt-10 flex justify-start lg:justify-end"
-        >
+        <div className="mt-10 flex justify-start lg:justify-end">
           <a
             href={MEDIUM_PROFILE_URL}
             target="_blank"

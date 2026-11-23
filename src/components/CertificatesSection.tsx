@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import {
   ArrowUpRight,
@@ -738,7 +737,6 @@ export function CertificatesSection({
           <div className="lg:col-span-3">
             <h2
               id="certificates-heading"
-              data-chapter-detail
               className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
             >
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
@@ -746,10 +744,7 @@ export function CertificatesSection({
               </span>
               Certificates
             </h2>
-            <p
-              data-chapter-detail
-              className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]"
-            >
+            <p className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]">
               {CERTIFICATION_COUNT} certificates · {RECOGNITION_COUNT} recognitions
             </p>
           </div>
@@ -757,11 +752,7 @@ export function CertificatesSection({
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
             <div className="space-y-3">
               <div className="flex flex-wrap items-baseline gap-5">
-                <p
-                  data-chapter-heading
-                  data-parallax-heading
-                  className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
-                >
+                <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
                   Certificates<span className="italic text-[var(--accent-strong)]">.</span>
                 </p>
                 <span
@@ -772,18 +763,12 @@ export function CertificatesSection({
                   {CERTIFICATION_COUNT} archived volumes
                 </span>
               </div>
-              <p
-                data-chapter-support
-                className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--text-secondary)]"
-              >
+              <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 A shelf of what I have learned and earned.
               </p>
             </div>
 
-            <p
-              data-chapter-detail
-              className="text-xs font-medium text-[var(--text-secondary)]"
-            >
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
               Select any spine or display bay to inspect.
             </p>
           </div>
@@ -800,7 +785,6 @@ export function CertificatesSection({
             return (
               <div
                 key={group.shelf}
-                data-chapter-content
                 onMouseMove={(e) => handleShelfPointerMove(shelfIdx, e)}
                 onMouseLeave={() => handleShelfPointerLeave(shelfIdx)}
                 className="relative"
@@ -877,7 +861,6 @@ export function CertificatesSection({
 
                       {/* Subtle recessed architectural back-wall rule + mobile swipe hint */}
                       <div
-                        data-parallax-hairline
                         className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-8"
                       >
                         <span className="font-mono-tech">
@@ -1113,42 +1096,37 @@ export function CertificatesSection({
         </div>
 
         {/* Museum Awards Cabinet ("The Cabinet") for Recognition items */}
-        <div data-chapter-content>
-          <RecognitionCabinet
-            items={cabinetItems}
-            cabinetRowIndex={bookShelfGroups.length}
-            focusedGlobalIndex={focusedGlobalIndex}
-            isTouchDevice={isTouchDevice}
-            isMobile={isMobile}
-            isTabVisible={isTabVisible}
-            prefersReducedMotion={prefersReducedMotion}
-            registerItemRef={registerItemRef}
-            onFocusItem={setFocusedGlobalIndex}
-            onKeyDownItem={handleBookKeyDown}
-            onOpenItem={setOpenIndex}
-          />
-        </div>
+        <RecognitionCabinet
+          items={cabinetItems}
+          cabinetRowIndex={bookShelfGroups.length}
+          focusedGlobalIndex={focusedGlobalIndex}
+          isTouchDevice={isTouchDevice}
+          isMobile={isMobile}
+          isTabVisible={isTabVisible}
+          prefersReducedMotion={prefersReducedMotion}
+          registerItemRef={registerItemRef}
+          onFocusItem={setFocusedGlobalIndex}
+          onKeyDownItem={handleBookKeyDown}
+          onOpenItem={setOpenIndex}
+        />
       </div>
 
-      {/* Lightbox Modal rendered via portal to stay above all ChapterShell stacking contexts */}
-      {openIndex !== null &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <CertificateLightbox
-            certificates={CERTIFICATES}
-            activeIndex={openIndex}
-            prefersReducedMotion={prefersReducedMotion}
-            onSelectIndex={setOpenIndex}
-            onClose={() => {
-              const returnTo = openIndex;
-              setOpenIndex(null);
-              window.setTimeout(() => {
-                bookRefs.current[returnTo]?.focus();
-              }, 40);
-            }}
-          />,
-          document.body
-        )}
+      {/* Lightbox Modal */}
+      {openIndex !== null && (
+        <CertificateLightbox
+          certificates={CERTIFICATES}
+          activeIndex={openIndex}
+          prefersReducedMotion={prefersReducedMotion}
+          onSelectIndex={setOpenIndex}
+          onClose={() => {
+            const returnTo = openIndex;
+            setOpenIndex(null);
+            window.setTimeout(() => {
+              bookRefs.current[returnTo]?.focus();
+            }, 40);
+          }}
+        />
+      )}
     </section>
   );
 }

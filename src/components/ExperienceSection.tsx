@@ -29,12 +29,8 @@ function RolePanelContent({
 }) {
   const numRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const animatedRef = useRef(false);
-  const tweensRef = useRef<gsap.core.Tween[]>([]);
 
   useEffect(() => {
-    tweensRef.current.forEach((t) => t.kill());
-    tweensRef.current = [];
-
     if (prefersReducedMotion) {
       item.metrics.forEach((metric, idx) => {
         const el = numRefs.current[idx];
@@ -44,42 +40,23 @@ function RolePanelContent({
       return;
     }
 
-    if (!shouldCount) {
-      animatedRef.current = false;
-      item.metrics.forEach((metric, idx) => {
-        const el = numRefs.current[idx];
-        if (el) el.textContent = `0${metric.suffix}`;
-      });
-      return;
-    }
-
-    if (animatedRef.current) return;
+    if (!shouldCount || animatedRef.current) return;
     animatedRef.current = true;
 
     item.metrics.forEach((metric, idx) => {
       const el = numRefs.current[idx];
       if (!el) return;
-      el.textContent = `0${metric.suffix}`;
       const counter = { val: 0 };
-      const tween = gsap.to(counter, {
+      gsap.to(counter, {
         val: metric.target,
-        duration: 1.15,
-        delay: idx * 0.1,
+        duration: 1.05,
+        delay: idx * 0.08,
         ease: 'power2.out',
         onUpdate: () => {
           el.textContent = `${Math.round(counter.val)}${metric.suffix}`;
         },
-        onComplete: () => {
-          el.textContent = `${metric.target}${metric.suffix}`;
-        },
       });
-      tweensRef.current.push(tween);
     });
-
-    return () => {
-      tweensRef.current.forEach((t) => t.kill());
-      tweensRef.current = [];
-    };
   }, [shouldCount, prefersReducedMotion, item.metrics]);
 
   return (
@@ -191,23 +168,12 @@ export function ExperienceSection({
     isDesktop && !isPortrait && !isTouchDevice && !prefersReducedMotion;
 
   useEffect(() => {
-    const markReached = (idx: number) => {
-      setReachedPanels((prev) => {
-        if (prev[idx]) return prev;
-        const next = [...prev];
-        next[idx] = true;
-        return next;
-      });
-    };
-
-    if (prefersReducedMotion) {
-      setReachedPanels(EXPERIENCE_ITEMS.map(() => true));
-      return;
-    }
-
-    setReachedPanels(EXPERIENCE_ITEMS.map(() => false));
-
     if (!useHorizontalPin) {
+      if (prefersReducedMotion) {
+        setReachedPanels([true, true, true]);
+        return;
+      }
+
       // Vertical scroll triggers + vertical progress hairline on mobile/tablet/touch
       const ctx = gsap.context(() => {
         if (verticalTimelineRef.current && verticalProgressRef.current) {
@@ -231,11 +197,16 @@ export function ExperienceSection({
           if (!card) return;
           ScrollTrigger.create({
             trigger: card,
-            start: 'top 82%',
+            start: 'top 80%',
             once: true,
             onEnter: () => {
               setActiveIndex(idx);
-              markReached(idx);
+              setReachedPanels((prev) => {
+                if (prev[idx]) return prev;
+                const next = [...prev];
+                next[idx] = true;
+                return next;
+              });
             },
           });
         });
@@ -251,14 +222,6 @@ export function ExperienceSection({
     const totalPanels = EXPERIENCE_ITEMS.length;
 
     const ctx = gsap.context(() => {
-      // Dedicated entrance trigger so Panel 0 metrics visibly count up right as Experience enters view
-      ScrollTrigger.create({
-        trigger: wrapper,
-        start: 'top 76%',
-        once: true,
-        onEnter: () => markReached(0),
-      });
-
       const tween = gsap.to(track, {
         xPercent: -((totalPanels - 1) * 100) / totalPanels,
         ease: 'none',
@@ -270,7 +233,12 @@ export function ExperienceSection({
           invalidateOnRefresh: true,
           end: () => `+=${window.innerWidth * (totalPanels - 1) * 0.95}`,
           onEnter: () => {
-            markReached(0);
+            setReachedPanels((prev) => {
+              if (prev[0]) return prev;
+              const next = [...prev];
+              next[0] = true;
+              return next;
+            });
           },
           onUpdate: (self) => {
             if (progressBarRef.current) {
@@ -280,24 +248,18 @@ export function ExperienceSection({
               )})`;
             }
 
-            // Guard with self.isActive so initial ScrollTrigger.refresh() at page load
-            // never prematurely triggers panel 0's count-up while still off-screen
-            if (!self.isActive) return;
-
             const idx = Math.min(
               totalPanels - 1,
               Math.round(self.progress * (totalPanels - 1))
             );
             setActiveIndex(idx);
 
-            if (idx === 0) {
-              markReached(0);
-            } else if (self.progress >= 0.24 && idx >= 1) {
-              markReached(1);
-            }
-            if (self.progress >= 0.7 && totalPanels >= 3) {
-              markReached(2);
-            }
+            setReachedPanels((prev) => {
+              if (prev[idx]) return prev;
+              const next = [...prev];
+              next[idx] = true;
+              return next;
+            });
           },
         },
       });
@@ -324,7 +286,7 @@ export function ExperienceSection({
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="border-t border-[var(--hairline-subtle)] bg-transparent transition-colors duration-300"
+      className="border-t border-[var(--hairline-subtle)] bg-[var(--bg-canvas)] transition-colors duration-300"
     >
       {useHorizontalPin ? (
         <div
@@ -484,16 +446,10 @@ export function ExperienceSection({
       )}
 
       {/* Education Block */}
-      <div
-        data-chapter-content
-        className="luxury-panel border-t border-[var(--hairline)] py-14 sm:py-16 md:py-20"
-      >
+      <div className="luxury-panel border-t border-[var(--hairline)] py-14 sm:py-16 md:py-20">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-5 px-5 sm:gap-6 sm:px-6 md:px-12 lg:grid-cols-12 lg:items-baseline lg:gap-12 lg:px-16">
           <div className="lg:col-span-3">
-            <h3
-              data-chapter-detail
-              className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
-            >
+            <h3 className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]">
               Education
             </h3>
           </div>

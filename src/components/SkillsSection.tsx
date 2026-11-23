@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ALL_SKILLS_FLAT, SKILL_GROUPS } from '../data/portfolio';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface SkillsSectionProps {
   isMobile: boolean;
@@ -92,7 +96,10 @@ function CornerTicks() {
   );
 }
 
-export function SkillsSection(_props: SkillsSectionProps) {
+export function SkillsSection({
+  isMobile,
+  prefersReducedMotion,
+}: SkillsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeFilter, setActiveFilter] = useState<DomainFilter>('All');
@@ -114,6 +121,34 @@ export function SkillsSection(_props: SkillsSectionProps) {
       ? supportingGroups
       : supportingGroups.filter((g) => g.category === activeFilter);
 
+  useEffect(() => {
+    if (prefersReducedMotion || !gridRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gridRef.current?.querySelectorAll('.skill-panel');
+      if (cards && cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: isMobile ? 11 : 18 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [isMobile, prefersReducedMotion]);
+
   return (
     <section
       id="skills"
@@ -127,7 +162,6 @@ export function SkillsSection(_props: SkillsSectionProps) {
           <div className="lg:col-span-3">
             <h2
               id="skills-heading"
-              data-chapter-detail
               className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
             >
               <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
@@ -135,27 +169,17 @@ export function SkillsSection(_props: SkillsSectionProps) {
               </span>
               Skills
             </h2>
-            <p
-              data-chapter-detail
-              className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]"
-            >
+            <p className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]">
               {ALL_SKILLS_FLAT.length} core capabilities · {SKILL_GROUPS.length}{' '}
               domains
             </p>
           </div>
 
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
-            <p
-              data-chapter-heading
-              data-parallax-heading
-              className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
-            >
+            <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
               Skills<span className="italic text-[var(--accent-strong)]">.</span>
             </p>
-            <p
-              data-chapter-support
-              className="max-w-[40ch] text-sm leading-relaxed text-[var(--text-secondary)]"
-            >
+            <p className="max-w-[40ch] text-sm leading-relaxed text-[var(--text-secondary)]">
               Technical Foundation across the Salesforce platform
             </p>
           </div>
@@ -165,7 +189,6 @@ export function SkillsSection(_props: SkillsSectionProps) {
         <div
           role="tablist"
           aria-label="Filter technical capabilities by domain"
-          data-chapter-detail
           className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-b border-[var(--hairline-subtle)] py-2 sm:mb-10 sm:gap-x-7 sm:py-3"
         >
           {FILTER_OPTIONS.map((opt) => {
@@ -214,10 +237,7 @@ export function SkillsSection(_props: SkillsSectionProps) {
         <div ref={gridRef} className="space-y-6 lg:space-y-8">
           {/* Featured Primary Panel: Salesforce Platform Architecture */}
           {showSalesforce && salesforceGroup && (
-            <div
-              data-chapter-content
-              className="skill-panel luxury-panel sheen-surface relative border border-[var(--hairline)] p-7 sm:p-9 lg:p-10"
-            >
+            <div className="skill-panel luxury-panel sheen-surface relative border border-[var(--hairline)] p-7 sm:p-9 lg:p-10">
               <CornerTicks />
 
               {/* Subtle Top Salesforce Accent Bar */}
@@ -321,7 +341,6 @@ export function SkillsSection(_props: SkillsSectionProps) {
                 return (
                   <div
                     key={group.category}
-                    data-chapter-content
                     className="skill-panel luxury-panel sheen-surface relative flex flex-col justify-between border border-[var(--hairline)] p-6 sm:p-7"
                   >
                     <CornerTicks />
