@@ -20,6 +20,7 @@ import { WritingSection } from './components/WritingSection';
 import { SkillsSection } from './components/SkillsSection';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactFooter } from './components/ContactFooter';
+import { initChapters } from './motion/chapters';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -178,6 +179,23 @@ export default function App() {
   const handlePreloaderComplete = useCallback(() => {
     setHeroReady(true);
   }, []);
+
+  // Additive "Chapter Lines" section transition layer (runs after child ScrollTriggers/pins mount)
+  useEffect(() => {
+    return initChapters({
+      isMobile,
+      isTouchDevice,
+      prefersReducedMotion,
+      onNavigate: handleNavigate,
+    });
+  }, [
+    isMobile,
+    isTouchDevice,
+    isDesktop,
+    isPortrait,
+    prefersReducedMotion,
+    handleNavigate,
+  ]);
 
   return (
     <div className="relative min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-300">

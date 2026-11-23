@@ -45,35 +45,47 @@ export function ContactFooter({
   return (
     <footer
       id="contact"
+      data-chapter="08"
+      data-title="Contact"
       aria-labelledby="contact-heading"
       className="border-t border-[var(--hairline-subtle)] bg-[var(--bg-canvas)] transition-colors duration-300"
     >
-      <div className="landscape-compact-section mx-auto max-w-[1440px] px-5 py-18 sm:px-6 sm:py-24 md:px-12 md:py-32 lg:px-16">
-        <div className="grid grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* Left 7 columns: Editorial headline + direct contact channels */}
-          <div className="space-y-8 sm:space-y-10 lg:col-span-7">
-            <div className="space-y-4">
-              <p className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]">
-                <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
-                  07
-                </span>
-                Contact
-              </p>
-              <h2
-                id="contact-heading"
-                className="font-editorial text-[clamp(2.9rem,11vw,7.4rem)] leading-[0.92] font-light tracking-[-0.025em] text-[var(--text-primary)]"
-              >
-                Let&apos;s{' '}
-                <span className="italic text-[var(--accent-strong)]">talk.</span>
-              </h2>
-              <p className="max-w-[52ch] text-base leading-[1.7] text-[var(--text-secondary)]">
-                Available for senior Salesforce engineering roles, CPQ and
-                Agentforce architecture, and enterprise integration consulting.
-              </p>
-            </div>
+      <div data-chapter-mount="true" className="pt-14 sm:pt-20 md:pt-24" />
 
-            {/* Mailto CTA + Copy Email (full-width 48px on mobile, inline on sm+) */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+      <div className="landscape-compact-section mx-auto max-w-[1440px] px-5 pt-2 pb-18 sm:px-6 sm:pt-4 sm:pb-24 md:px-12 md:pt-4 md:pb-32 lg:px-16">
+        <div data-chapter-numeral-host="true" className="relative">
+          <div className="relative z-10 grid grid-cols-1 gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-12">
+            {/* Left 7 columns: Editorial headline + direct contact channels */}
+            <div className="space-y-8 sm:space-y-10 lg:col-span-7">
+              <div className="space-y-4">
+                <p className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]">
+                  <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                    07
+                  </span>
+                  Contact
+                </p>
+                <h2
+                  id="contact-heading"
+                  data-chapter-heading="true"
+                  className="font-editorial text-[clamp(2.9rem,11vw,7.4rem)] leading-[0.92] font-light tracking-[-0.025em] text-[var(--text-primary)]"
+                >
+                  Let&apos;s{' '}
+                  <span className="italic text-[var(--accent-strong)]">talk.</span>
+                </h2>
+                <p
+                  data-chapter-support="true"
+                  className="max-w-[52ch] text-base leading-[1.7] text-[var(--text-secondary)]"
+                >
+                  Available for senior Salesforce engineering roles, CPQ and
+                  Agentforce architecture, and enterprise integration consulting.
+                </p>
+              </div>
+
+              {/* Mailto CTA + Copy Email (full-width 48px on mobile, inline on sm+) */}
+              <div
+                data-chapter-stagger="true"
+                className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+              >
               <Magnetic disabled={disableInteractiveMotion}>
                 <a
                   href={`mailto:${PROFILE.email}`}
@@ -112,7 +124,10 @@ export function ContactFooter({
             </div>
 
             {/* Phone & Social Editorial Links */}
-            <div className="grid grid-cols-1 gap-6 border-t border-[var(--hairline-subtle)] pt-8 sm:grid-cols-2">
+            <div
+              data-chapter-stagger="true"
+              className="grid grid-cols-1 gap-6 border-t border-[var(--hairline-subtle)] pt-8 sm:grid-cols-2"
+            >
               <div className="space-y-2.5">
                 <p className="text-xs font-medium text-[var(--accent)]">
                   Direct line
@@ -194,7 +209,10 @@ export function ContactFooter({
           </div>
 
           {/* Right 5 columns: Full-Width Dedicated Download Resume (PDF) Panel */}
-          <div className="flex flex-col justify-end lg:col-span-5">
+          <div
+            data-chapter-stagger="true"
+            className="flex flex-col justify-end lg:col-span-5"
+          >
             <a
               href={RESUME_URL}
               download="Samyak_Kala_Resume.pdf"
@@ -246,6 +264,7 @@ export function ContactFooter({
                 </div>
               </div>
             </a>
+          </div>
           </div>
         </div>
       </div>

@@ -419,6 +419,8 @@ export function ProjectsSection({
     <section
       id="projects"
       ref={sectionRef}
+      data-chapter="04"
+      data-title="Projects"
       aria-labelledby="projects-heading"
       className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
@@ -429,30 +431,40 @@ export function ProjectsSection({
 
       <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
         {/* Section Header */}
-        <div className="grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div className="lg:col-span-3">
-            <h2
-              id="projects-heading"
-              className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
-            >
-              <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
-                03
-              </span>
-              Projects
-            </h2>
-          </div>
-
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
-            <div className="space-y-2.5">
-              <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
-                Projects<span className="italic text-[var(--accent-strong)]">.</span>
-              </p>
-              <p className="text-sm text-[var(--text-secondary)]">Pick a card.</p>
+        <div data-chapter-numeral-host="true" className="relative">
+          <div className="relative z-10 grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div className="lg:col-span-3">
+              <h2
+                id="projects-heading"
+                className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
+              >
+                <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                  03
+                </span>
+                Projects
+              </h2>
             </div>
 
-            <p className="font-mono-tech text-xs text-[var(--text-muted)]">
-              {PROJECTS.length} cards in deck
-            </p>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
+              <div className="space-y-2.5">
+                <p
+                  data-chapter-heading="true"
+                  className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
+                >
+                  Projects<span className="italic text-[var(--accent-strong)]">.</span>
+                </p>
+                <p
+                  data-chapter-support="true"
+                  className="text-sm text-[var(--text-secondary)]"
+                >
+                  Pick a card.
+                </p>
+              </div>
+
+              <p className="font-mono-tech text-xs text-[var(--text-muted)]">
+                {PROJECTS.length} cards in deck
+              </p>
+            </div>
           </div>
         </div>
 

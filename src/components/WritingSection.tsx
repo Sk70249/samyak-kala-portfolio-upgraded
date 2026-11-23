@@ -134,6 +134,8 @@ export function WritingSection({
     <section
       id="writing"
       ref={sectionRef}
+      data-chapter="05"
+      data-title="Blogs"
       aria-labelledby="writing-heading"
       className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
@@ -144,26 +146,34 @@ export function WritingSection({
         className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16"
       >
         {/* Section Header */}
-        <div className="grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div className="lg:col-span-3">
-            <h2
-              id="writing-heading"
-              className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
-            >
-              <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
-                04
-              </span>
-              Blogs
-            </h2>
-          </div>
+        <div data-chapter-numeral-host="true" className="relative">
+          <div className="relative z-10 grid grid-cols-1 gap-6 pb-14 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div className="lg:col-span-3">
+              <h2
+                id="writing-heading"
+                className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
+              >
+                <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                  04
+                </span>
+                Blogs
+              </h2>
+            </div>
 
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
-            <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
-              Blogs<span className="italic text-[var(--accent-strong)]">.</span>
-            </p>
-            <p className="max-w-[38ch] text-sm leading-relaxed text-[var(--text-secondary)]">
-              Notes on Salesforce, integrations and building things that last.
-            </p>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
+              <p
+                data-chapter-heading="true"
+                className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
+              >
+                Blogs<span className="italic text-[var(--accent-strong)]">.</span>
+              </p>
+              <p
+                data-chapter-support="true"
+                className="max-w-[38ch] text-sm leading-relaxed text-[var(--text-secondary)]"
+              >
+                Notes on Salesforce, integrations and building things that last.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -262,7 +272,10 @@ export function WritingSection({
         )}
 
         {/* Footer CTA Link to Medium */}
-        <div className="mt-10 flex justify-start lg:justify-end">
+        <div
+          data-chapter-stagger="true"
+          className="mt-10 flex justify-start lg:justify-end"
+        >
           <a
             href={MEDIUM_PROFILE_URL}
             target="_blank"

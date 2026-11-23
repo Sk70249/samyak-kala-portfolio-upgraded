@@ -724,53 +724,63 @@ export function CertificatesSection({
   return (
     <section
       id="certificates"
+      data-chapter="07"
+      data-title="Certificates"
       aria-labelledby="certificates-heading"
       className="landscape-compact-section relative border-t border-[var(--hairline-subtle)] py-18 sm:py-24 md:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-6 md:px-12 lg:px-16">
         {/* Section Title Area with quiet hover count reveal */}
-        <div
-          onMouseEnter={() => setTitleHovered(true)}
-          onMouseLeave={() => setTitleHovered(false)}
-          className="grid grid-cols-1 gap-6 pb-20 lg:grid-cols-12 lg:items-end lg:gap-12"
-        >
-          <div className="lg:col-span-3">
-            <h2
-              id="certificates-heading"
-              className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
-            >
-              <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
-                06
-              </span>
-              Certificates
-            </h2>
-            <p className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]">
-              {CERTIFICATION_COUNT} certificates · {RECOGNITION_COUNT} recognitions
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-baseline gap-5">
-                <p className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]">
-                  Certificates<span className="italic text-[var(--accent-strong)]">.</span>
-                </p>
-                <span
-                  className={`font-mono-tech text-xs font-medium text-[var(--accent-strong)] transition-opacity duration-500 ${
-                    titleHovered || isTouchDevice ? 'opacity-100' : 'opacity-0'
-                  }`}
-                >
-                  {CERTIFICATION_COUNT} archived volumes
+        <div data-chapter-numeral-host="true" className="relative">
+          <div
+            onMouseEnter={() => setTitleHovered(true)}
+            onMouseLeave={() => setTitleHovered(false)}
+            className="relative z-10 grid grid-cols-1 gap-6 pb-20 lg:grid-cols-12 lg:items-end lg:gap-12"
+          >
+            <div className="lg:col-span-3">
+              <h2
+                id="certificates-heading"
+                className="text-[13px] font-medium tracking-[0.04em] text-[var(--accent)]"
+              >
+                <span className="font-mono-tech mr-2 text-xs text-[var(--accent)]">
+                  06
                 </span>
-              </div>
-              <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                A shelf of what I have learned and earned.
+                Certificates
+              </h2>
+              <p className="mt-3 font-mono-tech text-xs text-[var(--text-muted)]">
+                {CERTIFICATION_COUNT} certificates · {RECOGNITION_COUNT} recognitions
               </p>
             </div>
 
-            <p className="text-xs font-medium text-[var(--text-secondary)]">
-              Select any spine or display bay to inspect.
-            </p>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end lg:col-span-9">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline gap-5">
+                  <p
+                    data-chapter-heading="true"
+                    className="font-editorial text-[clamp(2.8rem,5.2vw,4.5rem)] leading-[0.98] font-light tracking-[-0.025em] text-[var(--text-primary)]"
+                  >
+                    Certificates<span className="italic text-[var(--accent-strong)]">.</span>
+                  </p>
+                  <span
+                    className={`font-mono-tech text-xs font-medium text-[var(--accent-strong)] transition-opacity duration-500 ${
+                      titleHovered || isTouchDevice ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    {CERTIFICATION_COUNT} archived volumes
+                  </span>
+                </div>
+                <p
+                  data-chapter-support="true"
+                  className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--text-secondary)]"
+                >
+                  A shelf of what I have learned and earned.
+                </p>
+              </div>
+
+              <p className="text-xs font-medium text-[var(--text-secondary)]">
+                Select any spine or display bay to inspect.
+              </p>
+            </div>
           </div>
         </div>
 
@@ -791,7 +801,10 @@ export function CertificatesSection({
               >
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-12">
                   {/* Shelf Label & Active Volume Readout Rail (3 cols) */}
-                  <div className="flex flex-col justify-between gap-6 lg:col-span-3 lg:py-2">
+                  <div
+                    data-chapter-stagger="true"
+                    className="flex flex-col justify-between gap-6 lg:col-span-3 lg:py-2"
+                  >
                     <div className="space-y-3">
                       <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
                         <span className="font-mono-tech font-medium text-[var(--accent-strong)]">

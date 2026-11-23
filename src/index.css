@@ -572,6 +572,226 @@
     grid-column: span 5 / span 5 !important;
     overflow-y: auto !important;
   }
+
+  .chapter-numeral {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   CHAPTER LINES TRANSITION LAYER (purely additive, zero default hidden state)
+   ============================================================================ */
+[data-chapter] {
+  scroll-margin-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+}
+
+/* Top fixed 2px champagne scroll progress bar below safe area */
+.chapter-progress-bar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+  background: transparent;
+}
+
+.chapter-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  will-change: transform;
+}
+
+/* Chapter Divider Band (label + 1px 30% champagne hairline + travelling dot) */
+.chapter-band {
+  width: 100%;
+  margin-bottom: 1.75rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .chapter-band {
+    margin-bottom: 2.5rem;
+  }
+}
+
+.chapter-band-inner {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 1440px;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .chapter-band-inner {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .chapter-band-inner {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chapter-band-inner {
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+
+.chapter-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+.chapter-label-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-strong);
+}
+
+.chapter-label-title {
+  font-family: var(--font-sans);
+  font-variant: small-caps;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.chapter-track {
+  position: relative;
+  height: 1px;
+  width: 100%;
+}
+
+.chapter-hairline {
+  height: 1px;
+  width: 100%;
+  transform-origin: left center;
+  background-color: var(--accent);
+  opacity: var(--chapter-hairline-opacity, 0.3);
+}
+
+.chapter-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--accent-strong);
+  transform: translate3d(0, -50%, 0);
+}
+
+/* Large Outlined Serif Chapter Numeral (1px champagne stroke at 12% opacity) */
+.chapter-numeral {
+  position: absolute;
+  right: 0;
+  top: -0.18em;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  font-size: clamp(4.8rem, var(--chapter-numeral-mobile-size, 30vw), 9.5rem);
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) calc(var(--chapter-numeral-stroke-opacity, 0.12) * 100%), transparent);
+}
+
+@media (min-width: 768px) {
+  .chapter-numeral {
+    font-size: clamp(6.5rem, var(--chapter-numeral-desktop-size, 18vw), 15.5rem);
+    top: -0.16em;
+  }
+}
+
+/* Desktop Right-Edge Chapter Indicator (hidden on mobile/tablet < 1024px) */
+.chapter-rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .chapter-rail {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translate3d(0, -50%, 0);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+  }
+}
+
+.chapter-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  min-height: 28px;
+  padding: 0.2rem 0.25rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 240ms var(--ease-editorial);
+}
+
+.chapter-rail-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  opacity: 0.45;
+  transition: opacity 240ms var(--ease-editorial), color 240ms var(--ease-editorial);
+}
+
+.chapter-rail-tick {
+  display: block;
+  height: 1px;
+  width: 12px;
+  background-color: var(--text-muted);
+  opacity: 0.45;
+  transition: width 260ms var(--ease-editorial), background-color 260ms var(--ease-editorial), opacity 260ms var(--ease-editorial);
+}
+
+.chapter-rail-btn[data-active='true'] .chapter-rail-num {
+  opacity: 1;
+  color: var(--accent-strong);
+}
+
+.chapter-rail-btn[data-active='true'] .chapter-rail-tick {
+  width: 24px;
+  opacity: 1;
+  background-color: var(--accent-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chapter-rail-btn:hover .chapter-rail-num {
+    opacity: 0.95;
+    color: var(--text-primary);
+  }
+
+  .chapter-rail-btn:hover .chapter-rail-tick {
+    width: 20px;
+    opacity: 0.9;
+    background-color: var(--accent);
+  }
 }
 
 /* Reduced Motion Compliance */
@@ -588,7 +808,10 @@
 
   .sheen-surface::after,
   .editorial-link::after,
-  .mobile-menu-overlay {
+  .mobile-menu-overlay,
+  .chapter-rail-btn,
+  .chapter-rail-num,
+  .chapter-rail-tick {
     transition: none;
   }
 

@@ -137,6 +137,10 @@ export function Hero({
     <section
       id="top"
       ref={sectionRef}
+      data-chapter="01"
+      data-title="Intro"
+      data-chapter-skip-header="true"
+      data-chapter-skip-numeral="true"
       className="hero-section-shell gallery-ambient-light relative flex min-h-[100svh] flex-col justify-between overflow-x-clip pt-20 pb-10 sm:pt-24 sm:pb-12 md:pt-28 lg:pt-32"
       style={{
         paddingTop: 'calc(5rem + env(safe-area-inset-top, 0px))',
